@@ -18,7 +18,7 @@
 - Never open the LearnHarness repository, README source, or prompts.
 - Skill and document prose follows the Google developer documentation style guide.
 - `notes-format.md` and `session-rules.md` stay identical in both skills' `references/` folders.
-- Each commit ends with the single trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Each commit ends with the single `Co-Authored-By` trailer the session's instructions give. The commit commands below omit it. Do not write its email address in a tracked file, because the privacy test rejects it.
 - Run each eval and driven session once. There are no retry loops, because the owner's Claude usage is limited. Report a failure to the owner before spending a second run on it.
 - Driven sessions run in a scratch folder under the system temp folder, never in a real vault.
 - Never run `codex plugin add`. It replaces the cached copy another session is testing.
@@ -324,6 +324,7 @@ Edit the stages:
 - Tangents: a blocking gap too big for this session becomes a new row before the current one, with a change log line. If that breaks the 8-topic cap, move the last row to `## Later`.
 - Stage 5: update the row's status and folder, add a change log line, and add the `Road map:` link to the session note. A row is `done` only when the checks on its last planned step pass. A topic that does not fit stays `in progress`, and the next session continues from the session note's plan.
 - Capture: change "The next `learn` with no topic rates the row" to match the new no-topic behaviour.
+- Rows: a row becomes `dropped` when the learner says so, or when a changed goal no longer needs it, with a change log line. If the learner's goal changed, ask before moving their position.
 
 - [ ] **Step 4: Run the case to verify it passes**
 
