@@ -231,6 +231,8 @@ The owner heard most of these and did not object. They are the designer's calls,
 - **Matching resources to steps:** The main session matches saved resources to plan steps. A resource that fits no step is not shown in the session.
 - **Slipped ideas:** An idea has slipped when `interval_days` is 1 and `next_practice` has passed. It has slipped badly when the newest practice note lists it as "answer shown". Which ideas the next topic rests on is judged from titles.
 - **Validation:** `tests/check-notes.mjs` validates road map notes, because `learn` reads position from them.
+- **Assumed in the plan:** The plan message's line on what the probe found names what is assumed, so the learner can object.
+- **Codex by path:** The Codex run reads `skills/learn/SKILL.md` by file path, so it needs no `codex plugin add`. This verifies the behaviour, not plugin loading.
 - **Files:** The build procedure goes in a new `references/roadmap.md`, read only in road map mode, in the same way as `rating.md`.
 
 ## Test evidence
@@ -293,6 +295,10 @@ Write each case and watch it fail before you edit a skill:
 - **Resource rules:** Fails if a resource has no summary or no focus note, or if a resource replaces the learner's prediction before an explanation.
 - **Road map start:** The first message is one multiple-choice probe question with a request for the learner's thinking, and it explains nothing.
 - **Resume:** `learn` with no topic opens the next road map row and asks only for the time.
+- **Probe floor:** After misses down to the cap, the plan says the goal starts further back than expected.
+- **Probe assumed:** After passes on hard prerequisites, the plan names the easier ones as assumed and teaches none of them.
+- **Plan overflow:** A goal too big for 8 steps gets a one-line road map offer and no research.
+- **Resource before a prediction:** The message that asks for a prediction holds no resource. This case is a regression guard, because the current skill has no resources to show.
 - **No web:** With web tools removed, the road map says "not researched" and holds no links.
 - **Action goal:** A mostly-action goal sent as `roadmap:` gets no research, probe, or road map. This case is a regression guard. The current skill probably passes it already, so run it before and after the edit and report it as a guard. It protects against a new mode table row that skips the action check.
 
@@ -304,7 +310,6 @@ The existing learn and practice cases have to keep passing after the mode table 
 - The research agents' prompt, within the limits above.
 - How to drive multi-turn behaviour in `claude plugin eval`, or whether a driven session has to cover it instead.
 - The exact wording of the one-line messages.
-- How to test in Codex without running `codex plugin add`, which replaces the cached copy another session is testing.
 
 ## Definition of done
 
@@ -312,7 +317,7 @@ The build is done when all of these are verified, with evidence:
 
 - `node --test tests/*.test.mjs` passes, including the privacy test with new files staged.
 - `tests/check-notes.mjs` exits 0 on the notes a driven session writes, and exits 1 on a damaged road map.
-- Each new eval case failed before its skill edit and passes after it, except the action goal guard, and the existing learn and practice cases still pass.
+- Each new eval case failed before its skill edit and passes after it, except the two regression guards, and the existing learn and practice cases still pass.
 - A driven Claude Code session, run from the worktree in a scratch folder, builds a road map, teaches a first topic, and saves a road map note. Its research agents search the web from the plugin.
 - A second driven session with no topic resumes the next row.
-- A Codex run reaches the same road map behaviour, with its link labels matching the test evidence. If no safe way to load the plugin exists yet, this stays open, and the report says so.
+- A Codex run that reads the skill by file path reaches the same road map behaviour, with its link labels matching the test evidence. Plugin loading in Codex stays open until the owner allows `codex plugin add`, and the report says so.
