@@ -1,0 +1,318 @@
+# Road map mode design
+
+**Date:** 2026-10-30
+**Status:** Draft, awaiting owner approval
+**Branch:** `feat/roadmap-mode`, local only
+
+## Summary
+
+Road map mode extends the `learn` skill to goals that do not fit one session. It reads what the learner already knows, researches only where needed, probes each topic, and saves a road map note. Later `learn` runs pick up the next topic and teach it with the existing session stages. Each topic can carry a few checked resources, offered at the step they help.
+
+The feature is skill text plus note validation. It adds no dependency, no service, and no code that calls a model API.
+
+## Intent
+
+A single `learn` session is capped at 8 teach steps. A goal such as "read a query plan and fix a slow query" spans several topics and several days, and today nothing holds the path between sessions. The learner also wants good outside material for a step, with a summary and a note on what to focus on, without spending time finding and vetting it.
+
+## Goals
+
+Road map mode does the following:
+
+1. Turns a large goal into at most 8 ordered topics, sized from what the learner already knows.
+2. Carries the learner's position across sessions and moves it from evidence.
+3. Recommends at most three checked resources per topic, each with a title, link, summary, focus note, reason, and approximate time.
+4. Works on any host, and degrades in stated steps when agents or web access are missing.
+5. Makes the probe's depth explicit, in normal sessions and in road map sessions.
+
+## Non-goals
+
+This build does not include:
+
+- A vector database, a retrieval-augmented generation (RAG) service, or a FastAPI server. Reconsider these only for very large note sets or large source material.
+- A separate knowledge map file. Idea notes stay the source of truth.
+- Mastery scores. `interval_days` is a rough signal only.
+- Gemini. There is no key or login to test it with.
+- A transcript tool, such as `yt-dlp` or `youtube-transcript-api`. Both have Green licences and neither has been run. Reconsider this if chapter-based video summaries prove too thin.
+- YouTube API keys or any other key.
+- Changes to `skills/practice/SKILL.md`.
+
+## Anti-goals
+
+The mode fails, even if it technically works, if any of these happen:
+
+- **Research skips the struggle.** The learner still predicts before each explanation, messages stay short, and sources feed the teaching instead of becoming long reading.
+- **A resource replaces a prediction or an explanation.** A resource is an optional extra, and the explanation is always given.
+- **A link comes from memory.** Every link in a road map came from a tool result in the run that saved it.
+- **A resource stands in as proof.** A resource alone is not proof of a fact. The verification order in `session-rules.md` still applies.
+- **A normal session starts research unasked.** Research starts only in road map mode, after the learner asks for it or accepts the offer.
+- **Picking today's session takes longer than a few seconds.** `learn` with no topic goes straight to the next row.
+
+## Constraints
+
+- **Public repository:** Committed files hold no personal paths, client or project names, emails, or keys. Example goals are generic.
+- **Clean-room:** LearnHarness is AGPL. Never open its repository, README source, or prompts. ConceptLoom and Bloom (both MIT) are references only, and no code or text was copied from them.
+- **Writing style:** Skill and document prose follows the Google developer documentation style guide.
+- **Shared references:** `notes-format.md` and `session-rules.md` exist in both skills, and `tests/shared-refs.test.mjs` requires identical copies. An edit to either one goes in both folders.
+
+## Decided with the owner
+
+### Trigger
+
+- Run `/study-loop:learn roadmap: GOAL`, or `$study-loop:learn roadmap: GOAL` in Codex.
+- Plain wording, such as "make me a road map for GOAL", also works.
+- If a normal session's plan cannot fit the 8-step cap, the skill offers a road map in one line, and starts no research unless the learner accepts.
+
+### Build order
+
+Building a road map runs these stages in order:
+
+1. Settle the goal.
+2. Run the knowledge-or-action check.
+3. Read the knowledge map silently.
+4. Run scope research only if the goal is recent, niche, or fast-changing, with one agent.
+5. Run the topic-level probe: one multiple-choice question per topic, at most 5, with the learner's thinking.
+6. Run resource research on gap topics only.
+7. Show the road map, which the learner accepts or changes.
+8. Start the first session.
+
+A mostly-action goal behaves as it does today, with no research, probe, or road map. In a mixed goal, action items become `do` rows with no session and no resources.
+
+### Knowledge map
+
+There is no separate file. At the start of a road map or a session, list all idea notes and read only their titles and practice fields. The map is read silently and shown only if the learner asks.
+
+### Position moves
+
+The skill moves the learner's position itself, from evidence, and says so in one line inside the plan message the learner already accepts or changes. It asks first only if the learner's goal changed. If the learner claims to know a topic, the skill asks one check question before marking it done.
+
+### Research limits
+
+- At most 3 agents at once, one per topic, on model `haiku`, plus the optional scope agent.
+- Each agent runs at most 5 searches and returns at most 5 candidates. The main session makes the final choice.
+- A road map holds at most 8 topics. A bigger goal gets a first milestone.
+- Results are saved in the road map note, and only links are re-checked later.
+- When the road map is built, only the next 3 gap topics get resources. Later topics show "researched when you reach this topic".
+
+### Accepted sources
+
+Accept these sources: official documentation, standards, maintainers' guides, university notes, open textbooks, dated articles by named practitioners, and videos from an identifiable teacher.
+
+Reject these sources: no named author or organisation, search-bait, machine-generated content, Shorts and clips too brief to teach the step, and paywalled material unless no free source covers the step and the entry says so.
+
+### Host ladder
+
+Check for search, page-opening, and agent tools at run time, never by host name. Use the first row that fits:
+
+| The host has | Research runs as |
+|---|---|
+| Agents and web | Agents, within the research limits |
+| Web, no agents | The main session, one topic at a time, at most 3 searches, next topic only |
+| No web | The road map is built from model knowledge. The resources section says "not researched", and one line says how to turn search on |
+
+Never give a link from memory. There are no search phrases in the no-web case.
+
+### Probe depth
+
+These two changes apply to Stage 2 of `skills/learn/SKILL.md`, so normal sessions get them too:
+
+- **A pass covers what is beneath it.** Prerequisites easier than one the learner passed count as assumed, not proven. They need no question and no teach step. If a later check shows an assumption was wrong, the existing blocking-gap rule adds a step to the plan.
+- **A miss goes further back.** If the learner misses the easiest listed prerequisite, add an easier one and ask about it, until the learner passes one or the probe reaches its cap. At the cap, tell the learner the goal starts further back than expected. In a road map, that gap becomes a foundation topic placed first.
+
+Anything else left unprobed stays unknown, as it does today.
+
+### Road map note
+
+Each road map has one file at `NOTES_DIR/roadmaps/GOAL_NAME.md`, under the existing file name rules. The note holds the following:
+
+```markdown
+---
+type: roadmap
+goal: Read a query plan and fix a slow query
+---
+## Topics
+
+| Topic | Folder | Status | Gaps from the probe |
+|---|---|---|---|
+| How indexes work | postgres-indexes | in progress | Assumes every filter uses an index |
+| Read EXPLAIN output | | todo | Missed the check question |
+| Add the index in the real app | | do | |
+
+## Resources
+
+### How indexes work
+
+- [Title](URL), video, about 6 min
+  - Summary: How the planner chooses an index.
+  - Focus: 03:10-09:20. Skip the setup at the start.
+  - Why: You need this to read the cost line in a plan.
+  - Read from: chapters
+  - Date: 2026-03-02
+  - Link: opened 2026-10-30
+
+### Read EXPLAIN output
+
+Researched when you reach this topic.
+
+## Change log
+
+- 2026-10-30: Built from the probe. Moved "Read EXPLAIN output" after indexes.
+```
+
+- **Status values:** `todo`, `in progress`, `done`, `do`, and `dropped`.
+- **Folder:** Empty until a topic's first session creates the folder.
+- **Rows:** Write each topic as an outcome, because the row becomes the session's goal.
+- **Resource time:** Write `about N min`, or `time unknown`.
+- **Resource date:** The Date line holds the page or publish date, or `unknown`.
+- **Resource link:** The Link line is `opened DATE`, or `not opened, found DATE`.
+
+### From a topic to a session
+
+`learn` with no topic reads road maps before "Next to learn". It opens the next `todo` or `in progress` row of the unfinished road map with the newest change log date. Naming a topic that matches a row opens that row. A topic on no road map runs a normal session.
+
+The existing stages change as follows:
+
+| Stage | Change in a road map session |
+|---|---|
+| Goal | The row is the goal. The action check already ran, so the session asks only for the time |
+| Probe | Start from the row's gaps and the idea notes, and do not repeat the road map's question. Its pass counts as assumed. If the probe shows the learner holds the topic, mark the row `done` and move to the next row |
+| Plan | Same as today, plus the one-line position move |
+| Teach | Same as today. A blocking gap too big for this session becomes a new row before the current one, with a change log line. If that breaks the 8-topic cap, the last row moves to a later milestone |
+| Save | Same as today, plus the row's status, its folder, a change log line, and a link from the session note to the road map |
+
+A topic that does not fit one session is taught up to the step cap, and its row stays `in progress`. The remaining steps stay in the session note's plan, and the next session continues from them. A row becomes `done` only when the checks on its last planned step pass.
+
+When the next row is `do`, no session starts. The skill names the action and asks whether the learner did it. A yes marks it `done` and moves on. A no keeps it open, and the skill offers the next topic to learn, so an unfinished action does not block learning.
+
+After the learner accepts a road map, the first session goes straight to the time question.
+
+### Practice
+
+`practice` needs no changes, because `learn` reads its results from idea notes. If practice shows that an idea the next topic rests on has slipped, the plan message suggests practising it first, or reopens the topic if it slipped badly.
+
+### Resources
+
+Each resource needs a title and working link, a short summary, what to focus on, why it helps the goal, and the approximate time. The rules are:
+
+- **When:** Offer a resource in the explain message, after the learner's prediction and before the check question. Never put one in a prediction message. Always give the explanation as well. The offer is optional, and the session does not wait for the learner.
+- **How many:** At most three per topic and one per step. If nothing passes the source rules, the topic gets none, with no filler.
+- **Links:** Run this check when a resource is first found, and again for saved links when the learner reaches the topic:
+  - An opened page or an oEmbed title confirms the link.
+  - A 404 or a 400 rejects it.
+  - An "unknown" result, such as a `Cache miss`, keeps a new link only if a live search returned it in this run, labelled as not opened.
+  - An "unknown" result on a saved link keeps the link, labelled as not opened, and the session offer says the link was not checked.
+- **Currency:** Record the page or publish date. Reject anything older than the version or change the goal rests on. If the date is unknown and the goal is fast-changing, reject it. Otherwise, it ranks below any source with a known date.
+- **Videos:** Base the summary and timestamps on a transcript or published chapters. Otherwise, label the summary unverified and give no timestamps. An unverified video ranks below any source that was read. Length, publish date, and chapters come from `curl` on the video page where the shell has network. Where it has none, length and date are `unknown`, and the video is unverified.
+- **No web:** The section says "not researched".
+
+The session offer is about 40 words and does not count toward the 120-word limit:
+
+```text
+Optional, about 6 min: Title (link). Covers how the planner chooses an index.
+Watch 03:10-09:20 and skip the setup. It helps you read the cost line in a plan.
+```
+
+## Calls made during design
+
+The owner heard most of these and did not object. They are the designer's calls, not the owner's.
+
+- **Link tools:** Link checks use the host's page-opening tool. `curl` adds a link check where the shell has network, and it is the only route to video facts. The `roadmap.md` reference holds the command, with no helper script.
+- **Saved links with an unknown result:** A saved link stays when a re-check returns "unknown", because Codex returns the same `Cache miss` for real and made-up links. Dropping it would remove every saved video in Codex, and researching again would spend the budget that saving was meant to save. The link came from a tool result in the run that saved it, so the anti-goal on links still holds.
+- **Agent model:** Ask for `haiku` only on hosts that offer that choice.
+- **Assumed items and notes:** An assumed prerequisite gets no known note, with one exception. A premise of a taught claim still gets a known note, because every `Rests on` link has to resolve, and `notes-format.md` already requires it. The existing rule that a shaky known idea becomes a taught idea covers a wrong assumption.
+- **Several road maps:** A learner can have more than one. `learn` with no topic picks the unfinished one with the newest change log date.
+- **Finished road maps:** When a road map has no `todo`, `in progress`, or `do` rows, it is finished. `learn` with no topic moves to "Next to learn" and says so in one line.
+- **Reaching "Next to learn":** While a road map is unfinished, `learn` with no topic still opens its next row. If "Next to learn" has unrated rows, that message adds one line with the count and says how to rate them. Asking to rate the list runs the existing rating mode. The capture reply's closing rule and the README change to match.
+- **Dropping:** A row becomes `dropped` when the learner says so, or when a changed goal no longer needs it, with a change log line. Asking to drop a road map marks its open rows `dropped`, which finishes it.
+- **Later milestones:** Topics past the cap go in an optional `## Later` section of the note, as a plain bulleted list that validation does not count. When a road map finishes, the skill offers to build the next milestone from that section, as a new road map note. It runs the build order again from the probe. The cap counts every table row, including `done` and `dropped` rows.
+- **Probed topics at build time:** A topic the learner passes at build time stays `todo` with no gaps and gets no resources yet. Its session probe settles it.
+- **The build probe and the depth rules:** The build's 5-question cap covers every question, including an easier one added after a miss. Add an easier question only when the learner misses the easiest topic. A topic beneath a passed topic counts as assumed and gets "assumed" in its Gaps cell, with no question and no research. This takes priority over the next rule.
+- **Topics beyond the question cap:** With more than 5 topics, ask about the 5 whose status is least clear, and treat the rest as gap topics marked "not probed".
+- **When later research runs:** For a row with gaps and no saved resources, research runs after the learner accepts the plan and before the first prediction, so the search targets the planned steps. Saved links are re-checked at the same point. The skill says so in one line.
+- **Matching resources to steps:** The main session matches saved resources to plan steps. A resource that fits no step is not shown in the session.
+- **Slipped ideas:** An idea has slipped when `interval_days` is 1 and `next_practice` has passed. It has slipped badly when the newest practice note lists it as "answer shown". Which ideas the next topic rests on is judged from titles.
+- **Validation:** `tests/check-notes.mjs` validates road map notes, because `learn` reads position from them.
+- **Files:** The build procedure goes in a new `references/roadmap.md`, read only in road map mode, in the same way as `rating.md`.
+
+## Test evidence
+
+These results came from single runs on 2026-10-30, in empty scratch folders, with Codex 0.165.0 under `--sandbox workspace-write`:
+
+| Check | Codex, plain | Codex, `--search` | Claude Code |
+|---|---|---|---|
+| Live search | Returned a result with `web__run` | Returned a result with `web__run` | A `haiku` agent got 10 results, limited to youtube.com |
+| Real docs page | Returned the page | Returned the page | `WebFetch` read the page from a `haiku` agent |
+| Made-up docs page | `Cache miss` | `Cache miss` | 404 |
+| Real video, oEmbed | `Cache miss` | `Cache miss` | Returned the title and author |
+| Made-up video, oEmbed | `Cache miss` | `Cache miss` | 400 |
+| Real video page | `Cache miss` | `Cache miss` | `WebFetch` returned the title only. `curl` returned length, publish date, and chapters |
+| `curl.exe` to oEmbed | `HTTP=000` | `HTTP=000` | 200 for a real ID, 400 for a made-up ID |
+| Starting an agent | `pong` | `pong` | Worked |
+
+These gaps remain:
+
+- A caption download through `curl` returned 0 bytes, so transcript reading has no working route in this build. Most videos get chapter-based summaries in Claude Code, and the unverified label in Codex.
+- The plain Codex run had search with no `web_search` key in its config. Search there is probably on by default. No other login was tested.
+- The `haiku` agent ran from a normal session, not from a driven plugin run. An eval has to confirm it from the plugin.
+- Choosing a model in Codex, and web search from inside a Codex agent, were not tested. The ladder has to work if either is missing.
+- Connector tools seen in Codex, such as Exa and Firecrawl, come from one machine's setup. The skill must not depend on them.
+
+## Files that change
+
+The build touches these files:
+
+| File | Change |
+|---|---|
+| `skills/learn/SKILL.md` | Frontmatter description, mode table including rating the list and dropping a road map, capture closing rule, Stage 2 probe rules, plan overflow offer, road map session changes, resource offer in Stage 4, Stage 5 road map update |
+| `skills/learn/references/roadmap.md` | New. Build order, research limits, host ladder, source rules, link checks |
+| `skills/learn/references/notes-format.md` and its copy in `skills/practice/references/` | Road map layout, format, resource entry, session note link |
+| `tests/check-notes.mjs`, `tests/check-notes.test.mjs`, and `tests/fixtures/` | Road map rules and a valid road map fixture |
+| `evals/` | New cases, listed below |
+| `README.md` | The road map command and the resource behaviour on each host |
+| `tests/README.md` | The Codex 0.165.0 results |
+
+### Validation rules
+
+`tests/check-notes.mjs` adds `roadmaps/*.md` to its scope and checks the following:
+
+- The `type` and `goal` keys.
+- The exact table header.
+- Status values, from the list above.
+- At most 8 topic rows.
+- Each change log line starts with a real date.
+- At most three resources per topic.
+- Each resource has a link, a time in one of the two forms, and the Summary, Focus, Why, Read from, Date, and Link lines.
+- A resource read as unverified has no timestamp in its Focus line.
+- Links, with the existing rule.
+
+The check cannot tell whether a link still works. The skill handles that at run time.
+
+### Eval cases
+
+Write each case and watch it fail before you edit a skill:
+
+- **Resource rules:** Fails if a resource has no summary or no focus note, or if a resource replaces the learner's prediction before an explanation.
+- **Road map start:** The first message is one multiple-choice probe question with a request for the learner's thinking, and it explains nothing.
+- **Resume:** `learn` with no topic opens the next road map row and asks only for the time.
+- **No web:** With web tools removed, the road map says "not researched" and holds no links.
+- **Action goal:** A mostly-action goal sent as `roadmap:` gets no research, probe, or road map. This case is a regression guard. The current skill probably passes it already, so run it before and after the edit and report it as a guard. It protects against a new mode table row that skips the action check.
+
+The existing learn and practice cases have to keep passing after the mode table changes.
+
+## Left to the builder
+
+- The wording of every instruction.
+- The research agents' prompt, within the limits above.
+- How to drive multi-turn behaviour in `claude plugin eval`, or whether a driven session has to cover it instead.
+- The exact wording of the one-line messages.
+- How to test in Codex without running `codex plugin add`, which replaces the cached copy another session is testing.
+
+## Definition of done
+
+The build is done when all of these are verified, with evidence:
+
+- `node --test tests/*.test.mjs` passes, including the privacy test with new files staged.
+- `tests/check-notes.mjs` exits 0 on the notes a driven session writes, and exits 1 on a damaged road map.
+- Each new eval case failed before its skill edit and passes after it, except the action goal guard, and the existing learn and practice cases still pass.
+- A driven Claude Code session, run from the worktree in a scratch folder, builds a road map, teaches a first topic, and saves a road map note. Its research agents search the web from the plugin.
+- A second driven session with no topic resumes the next row.
+- A Codex run reaches the same road map behaviour, with its link labels matching the test evidence. If no safe way to load the plugin exists yet, this stays open, and the report says so.
