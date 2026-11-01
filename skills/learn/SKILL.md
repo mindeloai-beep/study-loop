@@ -13,7 +13,7 @@ The learner does the thinking. Keep every message short. The learner makes one q
 
 Run these steps before you reply to the learner:
 
-1. In one batch, read these files: `references/session-rules.md` and `references/notes-format.md` from this skill's folder, `references/rating.md` too when the mode is a rating mode, `references/roadmap.md` too when the mode is Build a road map, Open the next row, or Open that row, and the settings files `./.study-loop/settings.json` and `~/.study-loop/settings.json`.
+1. In one batch, read these files: `references/session-rules.md` and `references/notes-format.md` from this skill's folder, `references/rating.md` too when the mode is a rating mode, `references/roadmap.md` too when the mode is Build a road map or Open the next row, and for a named topic once it matches a row, and the settings files `./.study-loop/settings.json` and `~/.study-loop/settings.json`.
 2. If no settings file is valid, run first-run setup from `session-rules.md` now. Ask only the setup questions, starting with the notes folder. Ask nothing about the topic and teach nothing until setup is done, then return to the learner's request.
 3. Resolve `notes_dir` as `notes-format.md` says. If the folder or its `Next to learn.md` is missing, create them, with the header from `notes-format.md`.
 4. Use the current date from your host as the session date.
@@ -21,13 +21,13 @@ Run these steps before you reply to the learner:
 
 ## Modes
 
-Choose the mode from the learner's message. When it names a topic, list `roadmaps/` and read the row topics first. Use the first row that matches:
+Choose the mode from the learner's message. When it names a topic, finish steps 1 to 3 of Before you start, then list `roadmaps/` and read the row topics. A topic matches a row only when it has the same outcome as the row. A topic that is only related is no match, and a message with a different goal runs a normal learn session. If you are unsure, ask once in one line. Use the first row that matches:
 
 | The message | Mode |
 |---|---|
 | Starts with `later:`, or asks to save a topic for later | Capture it |
 | Starts with `roadmap:`, or asks for a road map | Build a road map |
-| Asks to drop a road map | Drop it |
+| Asks to drop a road map or one row | Drop it |
 | Asks to rate the "Next to learn" list | Rate the top rows of `Next to learn.md` |
 | Names a course, video, or book, or asks whether something is worth learning | Rate it |
 | Names no topic, and a road map note exists | Open the next row |
@@ -56,7 +56,7 @@ Follow "Row sessions" in `references/roadmap.md` for `Open the next row` and `Op
 
 ## Drop it
 
-Mark every open row of the named road map `dropped`, add the change log line `- DATE: Dropped.`, and reply in one line. Open rows are `todo`, `in progress`, and `do`.
+To drop a road map, mark every open row `dropped`, add the change log line `- DATE: Dropped.`, and reply in one line. To drop one row, mark it `dropped`, add a change log line such as `- DATE: Dropped "ROW".`, and reply in one line. Open rows are `todo`, `in progress`, and `do`.
 
 ## Stage 1: Goal
 
@@ -84,6 +84,8 @@ When the goal and the time are known and the gap is knowledge, start Stage 2 in 
 
 ## Stage 2: Probe
 
+In a row session, follow the Row probe bullets under "Row sessions" in `roadmap.md` before you ask a question. They are not the build's "Probe rules".
+
 Find the edge of what the learner knows. Explain nothing about the topic until Stage 4. Probe this way:
 
 1. Glob the topic folder's `ideas/` and read the idea notes there, plus any other idea notes whose titles match the goal. Treat each claim a note holds as known, and do not probe it.
@@ -100,8 +102,6 @@ Apply these depth rules:
 - When the choices and the thinking show the learner has no footing in the area, stop probing, even below the cap, and say in the probe line that the goal starts further back than expected. The plan starts from the first principles the topic rests on, teaches them, and builds up to the goal.
 - The cap is a limit, not a target. End the probe as soon as the learner's edge is clear.
 - Anything else left unprobed stays unknown.
-
-In a row session, follow the Probe rules under "Stages" in `roadmap.md`.
 
 Stop when every prerequisite is classed as known, unknown, or assumed, or when you reach the probe cap.
 

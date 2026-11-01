@@ -9,4 +9,3 @@ fi
 mkdir -p .study-loop
 cp -R "$src" notes
 printf '%s\n' '{"notes_dir": "./notes", "practice_repos": []}' > .study-loop/settings.json
-rm_file="notes/roadmaps/Read a migration and spot a missing grant.md"

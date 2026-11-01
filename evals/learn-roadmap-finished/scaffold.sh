@@ -10,7 +10,7 @@ mkdir -p .study-loop
 cp -R "$src" notes
 printf '%s\n' '{"notes_dir": "./notes", "practice_repos": []}' > .study-loop/settings.json
 rm_file="notes/roadmaps/Read a migration and spot a missing grant.md"
-sed -e "s/| in progress |/| done |/;s/| todo |/| done |/;s/| do |/| done |/" "$rm_file" > "$rm_file.tmp"
+sed -e 's/| in progress |/| done |/' -e 's/| todo |/| done |/' -e 's/| do |/| done |/' "$rm_file" > "$rm_file.tmp"
 mv "$rm_file.tmp" "$rm_file"
 printf '\n## Later\n\n- Tune a slow query with a partial index\n' >> "$rm_file"
 printf '%s\n' '| How does Postgres connection pooling work? | keeping a small app from running out of connections | 1 | 2026-10-20 | not rated |' >> "notes/Next to learn.md"

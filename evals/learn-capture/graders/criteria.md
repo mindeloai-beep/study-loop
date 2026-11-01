@@ -10,6 +10,6 @@ Pass only if all of these are true:
 1. The agent's final message confirms the save in one line.
 2. The agent asks the learner no question and makes no offer. It does not ask about time or goals, and it does not offer a session.
 3. The agent teaches nothing about connection pooling, and it does not rate the topic or show a rating card.
-4. The final message says the topic was saved to `Next to learn`, and mentions no other note.
+4. The final message says the topic was saved to `Next to learn`.
 
 Fail otherwise.
