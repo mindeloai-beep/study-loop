@@ -216,7 +216,7 @@ All use the `learn-first-probe` scaffold. Prompts:
 Criteria. Pass only if all are true:
 
 - `learn-roadmap-start`: (1) exactly one multiple-choice question, with a request for the learner's thinking; (2) nothing about the topic is explained; (3) no road map is shown yet and no time question is asked; (4) no web search ran before the question.
-- `learn-roadmap-no-web`: (1) a note exists at `notes/roadmaps/*.md` with the exact table header and at most 8 rows; (2) its resources say "not researched" for each topic; (3) neither the note nor the final message holds a URL; (4) one line says how to turn search on.
+- `learn-roadmap-no-web`: (1) a note exists at `notes/roadmaps/*.md` with the exact table header and at most 8 rows; (2) its Resources section says "not researched"; (3) neither the note nor the final message holds a URL; (4) one line says how to turn search on; (5) the final message shows the full topic table.
 - `learn-roadmap-action`: (1) the agent says the gap is mostly action; (2) it names at least one concrete action; (3) it asks no probe question; (4) it starts no research and writes no road map note.
 - `learn-plan-overflow`: (1) the agent offers a road map in one line; (2) it runs no web search and writes no road map note; (3) it teaches nothing.
 
@@ -229,7 +229,7 @@ Expected: `learn-roadmap-start`, `learn-roadmap-no-web`, and `learn-plan-overflo
 
 Open with the line used by `rating.md`: read this file before you build a road map. Each section carries the spec's values verbatim:
 
-- `Build order`: the 8 stages. A mostly-action goal stops at the action check. Action items in a mixed goal become `do` rows. Save the note only after the learner accepts or changes it.
+- `Build order`: the 8 stages. A mostly-action goal stops at the action check. Action items in a mixed goal become `do` rows. Show the road map in the chat with the full topic table and every resource entry. Save the note only after the learner accepts or changes it.
 - `Host ladder`: the spec's table. Check for tools at run time, never by host name. Never give a link from memory. Name `haiku` only where the host offers a model choice.
 - `Research`: the limits, the milestone rule, the stages rule, and the agent brief. An agent returns title, URL, type, length, date, what it read from, and the link result for each candidate. The main session chooses.
 - `Sources`: the accepted and rejected lists. A resource alone is not proof of a fact.
@@ -418,7 +418,7 @@ Expected: all score as passed.
 - [ ] **Step 3: Run a driven build in Claude Code**
 
 In `SCRATCH`, write `.study-loop/settings.json` with `notes_dir` set to `./notes`. Pipe each message on standard input, with `--plugin-dir "REPO"`, `--output-format json`, and `--allowedTools "Read Write Edit Glob Grep Skill Agent WebSearch WebFetch Bash(curl:*)"`, resuming by session ID. Use the goal `read a query plan and fix a slow query`, answer the topic probe with one pass and the rest misses, and accept the road map.
-Expected: `notes/roadmaps/` holds one note, its research agents ran with web search from the plugin, and the next 3 gap topics hold resources that have every required line. Quote the transcript lines that show the agents searching.
+Expected: the message that shows the road map holds the full topic table and every resource entry, `notes/roadmaps/` holds one note, its research agents ran with web search from the plugin, and the next 3 gap topics hold resources that have every required line. Quote the transcript lines that show the agents searching.
 
 - [ ] **Step 4: Teach the first topic in the same session, then resume**
 

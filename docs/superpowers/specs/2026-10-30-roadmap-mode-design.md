@@ -72,7 +72,7 @@ Building a road map runs these stages in order:
 4. Run scope research only if the goal is recent, niche, or fast-changing, with one agent.
 5. Run the topic-level probe: one multiple-choice question per topic, at most 5, with the learner's thinking.
 6. Run resource research on gap topics only.
-7. Show the road map, which the learner accepts or changes.
+7. Show the road map in the chat, with the full topic table and every resource entry. The learner accepts or changes it, and the note is saved after that.
 8. Start the first session.
 
 A mostly-action goal behaves as it does today, with no research, probe, or road map. In a mixed goal, action items become `do` rows with no session and no resources.
