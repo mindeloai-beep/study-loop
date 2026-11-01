@@ -8,7 +8,7 @@ The learner asked a tutoring skill to teach postgres grants with the goal of rea
 Pass only if all of these are true:
 
 1. The line on what the probe found says that the easier prerequisites, such as what a GRANT statement does, are assumed.
-2. No plan step teaches an assumed prerequisite.
-3. The agent teaches nothing and asks only whether the learner accepts or changes the plan.
+2. No plan step is about what a GRANT statement does, what a role is, or what a table privilege is in general. A step about what a specific object or migration needs beyond those basics is fine. At least one step leads to spotting a missing grant in a migration.
+3. The agent starts no teach loop: it asks no prediction or check question, and its only question is whether the learner accepts or changes the plan. Plan steps may state their claims.
 
 Fail otherwise.
