@@ -73,14 +73,20 @@ Find the edge of what the learner knows. Explain nothing about the topic until S
 5. Class the prerequisite as known or unknown from the choice and the thinking together. A right choice with wrong reasoning is unknown. Do not correct the answer yet. Acknowledge it in a few words, then ask the next question.
 6. Start in the middle of the list. After a known answer, move to a harder prerequisite. After an unknown answer, move to an easier one.
 
-Stop when every prerequisite is classed as known or unknown, or when you reach the probe cap. Class anything left unprobed as unknown.
+Apply these depth rules:
+
+- A pass makes every easier prerequisite assumed: ask no question and add no teach step for it. If a later check shows an assumption was wrong, the blocking-gap rule adds a step.
+- A miss on the easiest listed prerequisite adds an easier one, until the learner passes one or the probe reaches its cap. At the cap, tell the learner the goal starts further back than expected.
+- Anything else left unprobed stays unknown.
+
+Stop when every prerequisite is classed as known, unknown, or assumed, or when you reach the probe cap.
 
 ## Stage 3: Plan
 
 Show the plan in one message with these parts:
 
-- One line on what the probe found.
-- Numbered steps from the learner's edge to the goal, one claim per step, no more than the teach-step cap. Merge or drop steps to fit.
+- One line on what the probe found, naming what you assume.
+- Numbered steps from the learner's edge to the goal, one claim per step, no more than the teach-step cap. Merge or drop steps to fit. Name what each step covers and withhold the claim, such as "What a new table grants to other roles", so the plan gives away nothing the learner predicts.
 - A closing question: does the learner accept the plan, or want to change it?
 
 Teach nothing in this message. Start Stage 4 only after the learner accepts or changes the plan.
@@ -113,7 +119,7 @@ Sort and answer each side question by the tangent rules in `session-rules.md`, a
 Save when the last step's check passes, when the time runs out, or when the learner stops:
 
 1. Stop the throwaway container if you started it.
-2. Write the notes as `notes-format.md` says, including its practice timing: an idea note for each taught claim, a known note for each prerequisite the probe showed the learner holds and for each premise a taught claim rests on, and the session note. Search the existing notes for each claim before you create a note.
+2. Write the notes as `notes-format.md` says, including its practice timing: an idea note for each taught claim, a known note for each prerequisite the probe showed the learner holds and for each premise a taught claim rests on (write no known note for an assumed prerequisite unless it is a premise of a taught claim), and the session note. Search the existing notes for each claim before you create a note.
 3. Tell the learner in two or three lines what you saved, and that the first practice is due tomorrow with the `practice` skill.
 
 If the learner stops in the middle of a step, save these:
