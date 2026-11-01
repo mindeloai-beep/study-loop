@@ -227,7 +227,8 @@ roadmap('time and date may be unknown', (t) => t.replace('about 10 min', 'time u
 roadmap('unverified resource has no timestamps', (t) => t.replace('Read from: page', 'Read from: unverified').replace(/Focus: .*/, 'Focus: 03:10-09:20.'), /timestamp/);
 roadmap('hour-long timestamp is caught', (t) => t.replace('Read from: page', 'Read from: unverified').replace(/Focus: .*/, 'Focus: 1:03:10.'), /timestamp/);
 roadmap('chapters may have timestamps', (t) => t.replace('Read from: page', 'Read from: chapters').replace(/Focus: .*/, 'Focus: 03:10-09:20.'));
-roadmap('escaped pipe stays in its cell', swap('Assumes a grant', 'Mixes a \| b'));
+roadmap('escaped pipe stays in its cell', swap('Assumes a grant', 'Mixes a \\| b'));
+roadmap('an unescaped pipe in a cell is caught', swap('Assumes a grant', 'Mixes a | b'), /cells/);
 roadmap('Windows line endings', (t) => t.replace(/\n/g, '\r\n'));
 roadmap('URL with parentheses', swap('https://www.postgresql.org/docs/17/ddl-priv.html', 'https://example.com/Foo_(bar)'));
 roadmap('broken wiki link', (t) => `${t}\n[[Nothing here]]\n`, /Nothing here/);

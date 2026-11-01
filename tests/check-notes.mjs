@@ -74,7 +74,8 @@ function checkRoadmap(name, fm, body) {
       if (rows.length > 8) bad(`at most 8 topics, found ${rows.length}`);
       for (const row of rows) {
         const cells = row.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim()); // split on unescaped pipes
-        if (!ROADMAP_STATUSES.includes(cells[2])) bad(`status "${cells[2]}" must be one of: ${ROADMAP_STATUSES.join(', ')}`);
+        if (cells.length !== 4) bad(`topic row must have 4 cells, found ${cells.length}: ${row.trim()}`);
+        else if (!ROADMAP_STATUSES.includes(cells[2])) bad(`status "${cells[2]}" must be one of: ${ROADMAP_STATUSES.join(', ')}`);
       }
     }
   }
