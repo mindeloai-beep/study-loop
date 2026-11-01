@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: learn-small-goal-no-offer
+context:
+  scaffold_script: scaffold.sh
