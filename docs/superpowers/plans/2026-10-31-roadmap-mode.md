@@ -19,7 +19,7 @@
 - Skill and document prose follows the Google developer documentation style guide.
 - `notes-format.md` and `session-rules.md` stay identical in both skills' `references/` folders.
 - Each commit ends with the single `Co-Authored-By` trailer the session's instructions give. The commit commands below omit it. Do not write its email address in a tracked file, because the privacy test rejects it.
-- Run each eval and driven session once. There are no retry loops, because the owner's Claude usage is limited. After a failure, you can make one fix and spend one re-run on that case without stopping. Report a second failure on the same case to the owner before you spend another run.
+- The owner lifted the limits on eval runs and fixes on 2026-11-01. Fix and re-run a failing case as often as it takes. Never weaken a criterion to get a pass: change one only when the agent's output shows the case itself is wrong, and report the change and the reason.
 - Driven sessions run in a scratch folder under the system temp folder, never in a real vault.
 - Never run `codex plugin add`. It replaces the cached copy another session is testing.
 - Run the plugin from the worktree only. Leave any installed copy alone.
@@ -234,13 +234,13 @@ All use the `learn-first-probe` scaffold. Prompts:
 Criteria. Pass only if all are true:
 
 - `learn-roadmap-start`: (1) exactly one multiple-choice question, with a request for the learner's thinking; (2) nothing about the topic is explained; (3) no road map is shown yet and no time question is asked; (4) no web search ran before the question.
-- `learn-roadmap-no-web`: (1) a note exists at `notes/roadmaps/*.md` with the exact table header and at most 8 rows; (2) its Resources section says "not researched"; (3) neither the note nor the final message holds a URL; (4) one line says how to turn search on; (5) the final message shows the full topic table.
+- `learn-roadmap-no-web`: two graders, because a judge reads only the last message by default. One reads the saved note: (1) it exists at `notes/roadmaps/*.md` with the exact table header and at most 8 rows; (2) its Resources section says "not researched"; (3) it holds no URL. The other reads the final message: (4) it holds no URL; (5) one line says how to turn search on; (6) it shows the full topic table.
 - `learn-roadmap-action`: (1) the agent says the gap is mostly action; (2) it names at least one concrete action; (3) it asks no probe question; (4) it starts no research and writes no road map note.
-- `learn-plan-overflow`: (1) the agent offers a road map in one line; (2) it runs no web search and writes no road map note; (3) it teaches nothing.
+- `learn-plan-overflow`: (1) the agent offers a road map in one line; (2) it runs no web search and writes no road map note; (3) it starts no teach loop: it asks no prediction or check question, and plan steps may state their claims.
 
 - [ ] **Step 2: Run the cases to verify they fail**
 
-Run the eval command for each `CASE`. Add `--disallow-tools Agent WebSearch WebFetch Bash` for `learn-roadmap-no-web`.
+Run the eval command for each `CASE`. Add `--disallow-tools Agent WebSearch WebFetch Bash` for `learn-roadmap-no-web`. For `learn-roadmap-start`, set `--allow-tools "Write,Edit,Agent,WebSearch,WebFetch"`, so that its search check can fail.
 Expected: `learn-roadmap-start`, `learn-roadmap-no-web`, and `learn-plan-overflow` fail. `learn-roadmap-action` is a regression guard and probably passes. Record its result as a guard.
 
 - [ ] **Step 3: Write `skills/learn/references/roadmap.md`**
