@@ -192,3 +192,47 @@ test('scope: a session note makes a folder a topic even when its idea notes are 
   });
   one(out, TAUGHT, /type/);
 });
+
+const ROADMAP = (r) => path.join(r, 'roadmaps', 'Read a migration and spot a missing grant.md');
+const RM = 'Read a migration';
+const roadmap = (name, change, pattern) => test(`roadmap: ${name}`, () => {
+  const problems = mutate((r) => edit(ROADMAP(r), change));
+  if (pattern) one(problems, RM, pattern);
+  else assert.deepStrictEqual(problems, []);
+});
+const swap = (a, b) => (t) => t.replace(a, b);
+const resource = (n) => `- [Extra ${n}](https://example.com/${n}), page, about 5 min
+  - Summary: Extra.
+  - Focus: Extra.
+  - Why: Extra.
+  - Read from: page
+  - Date: unknown
+  - Link: opened 2026-10-30
+`;
+
+roadmap('type must be roadmap', swap('type: roadmap', 'type: note'), /type/);
+roadmap('goal is required', swap(/goal: .*\n/, ''), /goal/);
+roadmap('exact table header', swap('| Status |', '| State |'), /header/);
+roadmap('status values', swap('in progress', 'started'), /status/);
+roadmap('at most 8 topics', swap('| do | |\n', '| do | |\n' + Array.from({ length: 6 }, (_, i) => `| Row ${i} | | todo | |\n`).join('')), /8 topics/);
+roadmap('Later rows are not counted', (t) => `${t}\n## Later\n\n${Array.from({ length: 9 }, (_, i) => `- Later ${i}\n`).join('')}`);
+roadmap('change log needs a real date', swap('2026-10-30: Built', '2026-13-40: Built'), /change log/);
+roadmap('at most 3 resources per topic', swap('\n### Read row-level', `${resource(1)}${resource(2)}${resource(3)}\n### Read row-level`), /3 resources/);
+roadmap('resource needs a summary', swap(/  - Summary: .*\n/, ''), /Summary/);
+roadmap('resource needs a focus note', swap(/  - Focus: .*\n/, ''), /Focus/);
+roadmap('resource time form', swap('about 10 min', 'a while'), /time/);
+roadmap('resource date form', swap('Date: 2026-03-02', 'Date: recent'), /Date/);
+roadmap('link line form', swap('Link: opened 2026-10-30', 'Link: fine'), /Link/);
+roadmap('time and date may be unknown', (t) => t.replace('about 10 min', 'time unknown').replace('Date: 2026-03-02', 'Date: unknown').replace('opened 2026-10-30', 'not opened, found 2026-10-30'));
+roadmap('unverified resource has no timestamps', (t) => t.replace('Read from: page', 'Read from: unverified').replace(/Focus: .*/, 'Focus: 03:10-09:20.'), /timestamp/);
+roadmap('hour-long timestamp is caught', (t) => t.replace('Read from: page', 'Read from: unverified').replace(/Focus: .*/, 'Focus: 1:03:10.'), /timestamp/);
+roadmap('chapters may have timestamps', (t) => t.replace('Read from: page', 'Read from: chapters').replace(/Focus: .*/, 'Focus: 03:10-09:20.'));
+roadmap('escaped pipe stays in its cell', swap('Assumes a grant', 'Mixes a \| b'));
+roadmap('Windows line endings', (t) => t.replace(/\n/g, '\r\n'));
+roadmap('URL with parentheses', swap('https://www.postgresql.org/docs/17/ddl-priv.html', 'https://example.com/Foo_(bar)'));
+roadmap('broken wiki link', (t) => `${t}\n[[Nothing here]]\n`, /Nothing here/);
+
+test('roadmap: illegal file name', () => {
+  const out = mutate((r) => fs.copyFileSync(ROADMAP(r), path.join(r, 'roadmaps', "C++ what's #1.md")));
+  one(out, 'C++', /illegal/);
+});

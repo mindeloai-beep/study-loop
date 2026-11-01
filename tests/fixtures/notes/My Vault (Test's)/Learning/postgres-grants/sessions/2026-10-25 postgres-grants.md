@@ -20,3 +20,5 @@ The learner expected a grant on one column to cover the whole table.
 - [[Column privileges are checked per named column]]
 - [[Privilege checks run before row-level security]]
 - [[What does auth.uid() return-]]
+
+Road map: [[Read a migration and spot a missing grant]]

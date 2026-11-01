@@ -1,8 +1,8 @@
 // Checks a study-loop notes folder against the notes-format contract.
 // Usage: node tests/check-notes.mjs "NOTES_DIR"
-// Only study-loop content is checked: "Next to learn.md" at the root and every file inside a
-// topic folder (a top-level folder with an idea note or a session note). Dot-directories
-// are skipped, so a notes folder can be a whole Obsidian vault.
+// Only study-loop content is checked: "Next to learn.md" at the root, every file inside a
+// topic folder (a top-level folder with an idea note or a session note), and every road map
+// note in roadmaps/. Dot-directories are skipped, so a notes folder can be a whole Obsidian vault.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +12,11 @@ const HEADER = '| Question | Serves | Times raised | Added | Verdict |';
 // YYYY-MM-DD TOPIC.md, YYYY-MM-DD TOPIC practice.md, and the same-day " 2" forms.
 export const SESSION_NAME = /^\d{4}-\d{2}-\d{2} .+\.md$/;
 const TOPIC_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const ROADMAP_HEADER = '| Topic | Folder | Status | Gaps from the probe |';
+export const ROADMAP_STATUSES = ['todo', 'in progress', 'done', 'do', 'dropped'];
+const READ_FROM = ['page', 'transcript', 'chapters', 'unverified'];
+// One level of balanced parentheses stays inside the URL.
+const ENTRY = /^- \[(.+?)\]\(((?:[^()\s]|\([^()\s]*\))+)\), ([^,]+), (.+)$/;
 
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true })
@@ -49,6 +54,64 @@ const target = (raw) => raw.split('|')[0].split('#')[0].trim(); // strip |alias 
 const links = (text) => [...text.matchAll(/(!?)\[\[([^\]]+)\]\]/g)];
 const withoutCode = (text) => text.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, '').replace(/`[^`\n]*`/g, '');
 
+// Slices "## NAME" up to the next "## " heading; null when absent.
+const section = (body, name) => new RegExp(`^## ${name}[ \\t]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, 'm').exec(body)?.[1] ?? null;
+
+// Road map note: frontmatter, the topics table, resources per topic, and the change log.
+function checkRoadmap(name, fm, body) {
+  const out = [];
+  const bad = (msg) => out.push(`${name}: ${msg}`);
+  if (fm.type !== 'roadmap') bad('type must be roadmap');
+  if (!fm.goal) bad('goal is required');
+
+  const topics = section(body, 'Topics');
+  if (topics === null) bad('missing ## Topics section');
+  else {
+    const lines = topics.split('\n').filter((l) => l.startsWith('|'));
+    if (lines[0]?.trim() !== ROADMAP_HEADER) bad(`table header must be exactly: ${ROADMAP_HEADER}`);
+    else {
+      const rows = lines.slice(2);
+      if (rows.length > 8) bad(`at most 8 topics, found ${rows.length}`);
+      for (const row of rows) {
+        const cells = row.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim()); // split on unescaped pipes
+        if (!ROADMAP_STATUSES.includes(cells[2])) bad(`status "${cells[2]}" must be one of: ${ROADMAP_STATUSES.join(', ')}`);
+      }
+    }
+  }
+
+  const resources = section(body, 'Resources');
+  if (resources === null) bad('missing ## Resources section');
+  else for (const part of resources.split(/^### /m).slice(1)) {
+    const [topic, ...rest] = part.split('\n');
+    const entries = rest.join('\n').split(/^(?=- )/m).filter((e) => e.startsWith('- '));
+    if (entries.length > 3) bad(`"${topic}" has ${entries.length} resources, but only 3 resources are allowed`);
+    for (const entry of entries) {
+      const [first, ...sub] = entry.split('\n');
+      const m = ENTRY.exec(first);
+      if (!m) { bad(`resource line must be "- [TITLE](URL), TYPE, TIME": ${first}`); continue; }
+      const title = m[1];
+      if (!/^(about \d+ min|time unknown)$/.test(m[4].trim())) bad(`"${title}" time must be "about N min" or "time unknown"`);
+      const field = (k) => sub.map((l) => new RegExp(`^\\s+- ${k}:\\s*(.*)$`).exec(l)?.[1].trim()).find((v) => v !== undefined);
+      for (const k of ['Summary', 'Focus', 'Why', 'Read from', 'Date', 'Link'])
+        if (!field(k)) bad(`"${title}" needs a ${k} line with text`);
+      const from = field('Read from');
+      if (from && !READ_FROM.includes(from)) bad(`"${title}" Read from must be one of: ${READ_FROM.join(', ')}`);
+      const date = field('Date');
+      if (date && date !== 'unknown' && !realDate(date)) bad(`"${title}" Date must be a real YYYY-MM-DD date or unknown`);
+      const link = /^(?:opened|not opened, found) (\d{4}-\d{2}-\d{2})$/.exec(field('Link') ?? '');
+      if (field('Link') && !(link && realDate(link[1]))) bad(`"${title}" Link must be "opened DATE" or "not opened, found DATE"`);
+      if (from === 'unverified' && /\b\d{1,2}:\d{2}\b/.test(field('Focus') ?? ''))
+        bad(`"${title}" is unverified, so its Focus line must have no timestamp`);
+    }
+  }
+
+  const log = section(body, 'Change log');
+  if (log === null) bad('missing ## Change log section');
+  else for (const l of log.split('\n').filter((l) => l.startsWith('- ')))
+    if (!realDate(/^- (\d{4}-\d{2}-\d{2}): /.exec(l)?.[1])) bad(`change log line needs a real date: ${l}`);
+  return out;
+}
+
 export function checkNotes(notesDir) {
   if (!fs.existsSync(notesDir) || !fs.statSync(notesDir).isDirectory())
     return [`notes folder not found: ${notesDir}`];
@@ -67,7 +130,9 @@ export function checkNotes(notesDir) {
   const topics = new Set(all.map((f) => rel(f).split('/')).filter((p) => p.length === 3 && (
     (p[1] === 'ideas' && p[2].endsWith('.md') && parse(fs.readFileSync(path.join(notesDir, ...p), 'utf8')).fm?.type === 'idea') ||
     (p[1] === 'sessions' && SESSION_NAME.test(p[2])))).map((p) => p[0]));
-  const scoped = all.filter((f) => rel(f) === 'Next to learn.md' || topics.has(rel(f).split('/')[0]) && rel(f).includes('/'));
+  // ponytail: every .md in a top-level roadmaps/ folder counts as a road map; check the type key alone if vaults collide.
+  const isRoadmap = (f) => /^roadmaps\/[^/]+\.md$/.test(rel(f));
+  const scoped = all.filter((f) => rel(f) === 'Next to learn.md' || isRoadmap(f) || topics.has(rel(f).split('/')[0]) && rel(f).includes('/'));
 
   // Rule 7: Next to learn.md with the exact header.
   const ntl = path.join(notesDir, 'Next to learn.md');
@@ -101,7 +166,8 @@ export function checkNotes(notesDir) {
     }
 
     if (!isIdea) {
-      if (fm?.type === 'idea') problems.push(`${rel(f)}: misplaced idea note, it belongs in ${parts[0]}/ideas/`);
+      if (isRoadmap(f)) problems.push(...checkRoadmap(rel(f), fm ?? {}, body));
+      else if (fm?.type === 'idea') problems.push(`${rel(f)}: misplaced idea note, it belongs in ${parts[0]}/ideas/`);
       continue;
     }
     if (!fm) { problems.push(`${rel(f)}: no frontmatter`); continue; }
