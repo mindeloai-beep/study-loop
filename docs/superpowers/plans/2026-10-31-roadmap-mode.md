@@ -336,7 +336,7 @@ Add an `Open the next row` section carrying the spec's "From a topic to a sessio
 
 Edit the stages:
 
-- Stage 1: the row is the goal, and the session asks only for the time.
+- Stage 1: the row is the goal, and the session asks only for the time. The action check and the root problem step already ran when the road map was built.
 - Stage 2: start from the row's gaps and do not repeat the road map's question. If the probe shows the learner holds the topic, mark the row `done` and move to the next row. A learner's claim to know a topic gets one check question first.
 - Stage 3: include the one-line position move.
 - Tangents: a blocking gap too big for this session becomes a new row before the current one, with a change log line. If that breaks the 8-topic cap, move the last row to `## Later`.
@@ -430,8 +430,8 @@ Expected: the two SHAs match. If they differ, rebase onto main, and report any c
 
 - [ ] **Step 2: Run the existing eval cases**
 
-Run the eval command once each for `learn-action-gap`, `learn-first-run`, `learn-rate-course`, and `practice-due-selection`. Tasks 2 and 4 already ran `learn-first-probe` and `learn-capture`.
-Expected: all score as passed.
+Run the eval command once for every case in `evals/`, one command per case, because `claude plugin eval` honours only the last `--case`. The skill changed after the earlier tasks ran their cases, so this run is the evidence for the final text.
+Expected: all score as passed. After a failure, the one-fix, one-re-run rule applies.
 
 - [ ] **Step 3: Run a driven build in Claude Code**
 

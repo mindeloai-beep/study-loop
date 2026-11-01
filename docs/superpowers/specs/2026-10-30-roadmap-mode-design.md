@@ -71,7 +71,7 @@ The mode fails, even if it technically works, if any of these happen:
 Building a road map runs these stages in order:
 
 1. Settle the goal.
-2. Run the knowledge-or-action check.
+2. Run the knowledge-or-action check, then the root problem step from Stage 1.
 3. Read the knowledge map silently.
 4. Run scope research only if the goal is recent, niche, or fast-changing, with one agent.
 5. Run the topic-level probe: one multiple-choice question per topic, at most 5, with the learner's thinking.
@@ -188,7 +188,7 @@ The existing stages change as follows:
 
 | Stage | Change in a road map session |
 |---|---|
-| Goal | The row is the goal. The action check already ran, so the session asks only for the time |
+| Goal | The row is the goal. The action check and the root problem step already ran, so the session asks only for the time |
 | Probe | Start from the row's gaps and the idea notes, and do not repeat the road map's question. Its pass counts as assumed. If the probe shows the learner holds the topic, mark the row `done` and move to the next row |
 | Plan | Same as today, plus the one-line position move |
 | Teach | Same as today. A blocking gap too big for this session becomes a new row before the current one, with a change log line. If that breaks the 8-topic cap, the last row moves to a later milestone |
