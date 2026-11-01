@@ -22,6 +22,7 @@ Keep this layout inside `NOTES_DIR`:
 ```text
 NOTES_DIR/
   Next to learn.md
+  roadmaps/GOAL_NAME.md
   TOPIC/
     ideas/IDEA_TITLE.md
     sessions/SESSION_NAME.md
@@ -72,6 +73,7 @@ Before you create an idea note, search the existing idea notes for the same clai
 Name a learn session `YYYY-MM-DD TOPIC` and a practice session `YYYY-MM-DD TOPIC practice`. A second session on the same day appends ` 2` to the name.
 
 - A learn note holds the goal, the time available, what the probe found, the plan, the confusions fixed, and links to the ideas added.
+- A session on a road map topic adds the line `Road map: [[NAME]]`, where `NAME` is the road map's file name without `.md`.
 - A practice note holds the ideas practiced, the results, and a `Findings` section.
 
 ## Diagrams
@@ -85,6 +87,65 @@ For a visual topic, write an SVG file to `TOPIC/diagrams/` and embed it in the i
 ```markdown
 | Question | Serves | Times raised | Added | Verdict |
 ```
+
+## Road maps
+
+Each road map is one file, `NOTES_DIR/roadmaps/GOAL_NAME.md`, named under the file name rules. The note looks like this:
+
+```markdown
+---
+type: roadmap
+goal: Read a query plan and fix a slow query
+---
+## Topics
+
+| Topic | Folder | Status | Gaps from the probe |
+|---|---|---|---|
+| How indexes work | postgres-indexes | in progress | Assumes every filter uses an index |
+| Read EXPLAIN output | | todo | Missed the check question |
+| Add the index in the real app | | do | |
+
+## Resources
+
+### How indexes work
+
+- [Title](URL), video, about 6 min
+  - Summary: How the planner chooses an index.
+  - Focus: 03:10-09:20. Skip the setup at the start. Look for how the planner weighs cost.
+  - Why: You need this to read the cost line in a plan.
+  - Read from: chapters
+  - Date: 2026-03-02
+  - Link: opened 2026-10-30
+
+### Read EXPLAIN output
+
+Researched when you reach this topic.
+
+## Change log
+
+- 2026-10-30: Built from the probe. Moved "Read EXPLAIN output" after indexes.
+```
+
+Apply these rules:
+
+- The header line of the table is exactly the one shown. Write at most 8 rows. Every row has exactly 4 cells, and a pipe inside a cell is written `\|`.
+- Write each topic as an outcome, because the row becomes the session's goal.
+- `Status` is one of `todo`, `in progress`, `done`, `do`, and `dropped`. A `do` row is an action with no session and no resources.
+- `Folder` stays empty until the topic's first session creates the folder.
+- Write `assumed` or `not probed` in the Gaps cell when the probe did not test the topic.
+- Each change log line has the form `- YYYY-MM-DD: text`. The colon is required.
+- Topics past the 8-row cap go in an optional `## Later` section as a plain bulleted list.
+- A topic holds at most three resources. A topic with none holds one line of plain text, such as `Researched when you reach this topic.` or `Not researched.`
+
+Write each resource as a link line followed by six indented lines:
+
+- The link line is `- [TITLE](URL), TYPE, TIME`. `TIME` is `about N min` or `time unknown`.
+- `Summary` is one line on what the resource covers.
+- `Focus` says where to look and which concepts to understand there. Give timestamps only when `Read from` is `transcript` or `chapters`.
+- `Why` says how the resource helps the goal.
+- `Read from` is `page`, `transcript`, `chapters`, or `unverified`.
+- `Date` is the page or publish date as `YYYY-MM-DD`, or `unknown`.
+- `Link` is `opened DATE` or `not opened, found DATE`.
 
 ## Practice timing
 

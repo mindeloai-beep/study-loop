@@ -1,6 +1,6 @@
 ---
 name: learn
-description: Use when the learner wants to learn or understand a topic, save a topic to learn later, asks what to learn next, or asks whether a course, video, or book is worth their time. Runs a tutoring session that checks the goal, probes, plans, teaches, and saves linked notes.
+description: Use when the learner wants to learn or understand a topic, save a topic to learn later, asks what to learn next, or asks whether a course, video, or book is worth their time, or asks for a road map. Runs a tutoring session that checks the goal, probes, plans, teaches, and saves linked notes.
 ---
 
 # Learn
@@ -13,10 +13,11 @@ The learner does the thinking. Keep every message short. The learner makes one q
 
 Run these steps before you reply to the learner:
 
-1. In one batch, read these files: `references/session-rules.md` and `references/notes-format.md` from this skill's folder, `references/rating.md` too when the mode is a rating mode, and the settings files `./.study-loop/settings.json` and `~/.study-loop/settings.json`.
+1. In one batch, read these files: `references/session-rules.md` and `references/notes-format.md` from this skill's folder, `references/rating.md` too when the mode is a rating mode, `references/roadmap.md` too when the mode is a road map mode, and the settings files `./.study-loop/settings.json` and `~/.study-loop/settings.json`.
 2. If no settings file is valid, run first-run setup from `session-rules.md` now. Ask only the setup questions, starting with the notes folder. Ask nothing about the topic and teach nothing until setup is done, then return to the learner's request.
 3. Resolve `notes_dir` as `notes-format.md` says. If the folder or its `Next to learn.md` is missing, create them, with the header from `notes-format.md`.
 4. Use the current date from your host as the session date.
+5. In a road map mode or a learn session, silently list all idea notes and read only their titles and practice fields. That is the knowledge map. Show it only if the learner asks.
 
 ## Modes
 
@@ -25,6 +26,9 @@ Choose the mode from the learner's message. Use the first row that matches:
 | The message | Mode |
 |---|---|
 | Starts with `later:`, or asks to save a topic for later | Capture it |
+| Starts with `roadmap:`, or asks for a road map | Build a road map |
+| Asks to drop a road map | Drop it |
+| Asks to rate the "Next to learn" list | Rate the top rows of `Next to learn.md` |
 | Names a course, video, or book, or asks whether something is worth learning | Rate it |
 | Names no topic | Rate the top rows of `Next to learn.md` |
 | Names a topic to learn | Run a learn session, stages 1 to 5 |
@@ -39,6 +43,14 @@ The learner is busy with other work. Save the topic and end your reply:
 2. Reply with one line that names the topic and says it is saved to `Next to learn`.
 
 That line is the whole reply. The next `learn` with no topic rates the row.
+
+## Build a road map
+
+Follow `references/roadmap.md`. Settle the goal and run the knowledge-or-action check from Stage 1 first. If the goal is mostly action, give that reply and stop: ask no probe question and no other question, start no research, and build no road map. Research or save nothing until the build order says so.
+
+## Drop it
+
+Mark every open row of the named road map `dropped`, add a change log line, and reply in one line. Open rows are `todo`, `in progress`, and `do`.
 
 ## Stage 1: Goal
 
@@ -88,7 +100,8 @@ Stop when every prerequisite is classed as known, unknown, or assumed, or when y
 Show the plan in one message with these parts:
 
 - One line on what the probe found, naming what you assume.
-- Numbered steps from the learner's edge to the goal, one claim per step, no more than the teach-step cap. A step can state its claim in a line. If the steps do not fit the cap, keep the first principles and cut from the goal end.
+- Numbered steps from the learner's edge to the goal, one claim per step, no more than the teach-step cap. A step can state its claim in a line.
+- When the goal needs more than the cap after merging steps, or a step would be a build or practice task rather than a claim to teach, keep the first principles, cut from the goal end, and add one sentence of 20 words or fewer, before the closing question, that says the goal is bigger than one session and offers a road map for the whole goal. List no cut topics. Start no research unless the learner accepts.
 - A closing question: does the learner accept the plan, or want to change it?
 
 Teach nothing in this message. Start Stage 4 only after the learner accepts or changes the plan.
