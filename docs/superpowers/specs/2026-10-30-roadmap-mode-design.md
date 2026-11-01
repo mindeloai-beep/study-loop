@@ -120,6 +120,10 @@ These two changes apply to Stage 2 of `skills/learn/SKILL.md`, so normal session
 
 Anything else left unprobed stays unknown, as it does today.
 
+### Plan steps
+
+The owner added this rule on 2026-11-01, after the probe evals showed plan messages stating each step's claim and explanation. This applies to Stage 3 of `skills/learn/SKILL.md`, so normal sessions get it too: each plan step names what it covers and withholds the claim, so the plan gives away nothing the learner predicts.
+
 ### Road map note
 
 Each road map has one file at `NOTES_DIR/roadmaps/GOAL_NAME.md`, under the existing file name rules. The note holds the following:

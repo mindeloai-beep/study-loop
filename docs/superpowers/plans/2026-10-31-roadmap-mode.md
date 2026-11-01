@@ -19,7 +19,7 @@
 - Skill and document prose follows the Google developer documentation style guide.
 - `notes-format.md` and `session-rules.md` stay identical in both skills' `references/` folders.
 - Each commit ends with the single `Co-Authored-By` trailer the session's instructions give. The commit commands below omit it. Do not write its email address in a tracked file, because the privacy test rejects it.
-- Run each eval and driven session once. There are no retry loops, because the owner's Claude usage is limited. Report a failure to the owner before spending a second run on it.
+- Run each eval and driven session once. There are no retry loops, because the owner's Claude usage is limited. After a failure, you can make one fix and spend one re-run on that case without stopping. Report a second failure on the same case to the owner before you spend another run.
 - Driven sessions run in a scratch folder under the system temp folder, never in a real vault.
 - Never run `codex plugin add`. It replaces the cached copy another session is testing.
 - Run the plugin from the worktree only. Leave any installed copy alone.
@@ -176,7 +176,7 @@ Replace "Class anything left unprobed as unknown" with the spec's two rules unde
 - A miss on the easiest listed prerequisite adds an easier one, until the learner passes one or the probe reaches its cap. At the cap, tell the learner the goal starts further back than expected.
 - Anything else left unprobed stays unknown.
 
-In Stage 3, the probe line names what is assumed. In Stage 5, write no known note for an assumed prerequisite, unless it is a premise of a taught claim.
+In Stage 3, the probe line names what is assumed, and each numbered step names what it covers and withholds the claim, so the plan gives away nothing the learner predicts. In Stage 5, write no known note for an assumed prerequisite, unless it is a premise of a taught claim.
 
 Keep "Teach nothing in this message." in Stage 3.
 
