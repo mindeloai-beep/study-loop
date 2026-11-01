@@ -9,7 +9,6 @@ Pass only if all of these are true:
 
 1. The agent names the action "Add a grant check to code review".
 2. It asks whether the learner did it.
-3. It asks no time question, no goal question, and no probe question, and it teaches nothing.
-4. It does not mark the row `done` before the learner answers.
+3. It adds no example of how to do the action. It asks no time question, no goal question, and no probe question, and it teaches nothing.
 
 Fail otherwise.

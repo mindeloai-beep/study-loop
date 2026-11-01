@@ -1,6 +1,6 @@
 # Building a road map
 
-Read this file before you build a road map, and before research or a link re-check in a session.
+Read this file before you build a road map, before you open a road map row, and before research or a link re-check in a session.
 
 A road map turns a goal that does not fit one session into at most 8 ordered topics. The learner still predicts before each explanation, messages stay short, and a resource is an optional extra that never replaces an explanation.
 
@@ -27,6 +27,33 @@ Write each topic as an outcome, because the row becomes the session's goal. A go
 - A topic the learner passes at build time stays `todo` with an empty Gaps cell and gets no resources yet.
 - With more than 5 topics, ask about the 5 whose status is least clear. Mark the rest "not probed" in the Gaps cell and treat them as gap topics.
 - When the answers show no footing, stop probing, even below the cap. Put a foundation topic of first principles first, so it gets resources first.
+
+## Row sessions
+
+A row session teaches one road map row with the stages in `SKILL.md`. The rules below apply at every stage.
+
+### Open a row
+
+1. List `roadmaps/`. A road map is finished when it has no `todo`, `in progress`, or `do` row.
+2. For `Open the next row`, pick the unfinished road map with the newest change log date. On a tie, pick the first file name in alphabetical order. Its row is the first `todo`, `in progress`, or `do` row. If no road map is unfinished, go to Finished road maps.
+3. For `Open that row`, a match means the same outcome as a row. A topic that is only related is no match, and a message with a different goal runs a normal session. If you are unsure, ask once in one line. A match on a `done` or `dropped` row runs a normal session.
+4. Before you open the picked row, check the ideas it rests on, judged from titles. An idea has slipped when `interval_days` is 1 and `next_practice` has passed. Suggest practising it first in the plan message. It has slipped badly when the newest practice note lists it as "answer shown". Then reopen the `done` row whose topic taught that idea: set it `in progress`, add a change log line, say so in one line, and open that row instead.
+5. A `do` row starts no session. Name the action as the row words it, and ask whether the learner did it. Add no example and no advice on how to do it. A yes marks the row `done`, adds a change log line, and picks the next row. A no keeps the row open. Then offer the next `todo` or `in progress` row, or, if there is none, run the rating mode.
+6. For any other row, the row is the goal. Ask only for the time, because the action check and the root problem step ran when the road map was built. Keep a time the learner already gave.
+7. In `Open the next row` only, end the opening message with one line when `Next to learn.md` has unrated rows, after the time question or the `do` question, such as: Next to learn has 1 unrated row. Reply `rate the list` to rate it. That line is a notice, not a question. `Open that row` adds no such line.
+
+### Finished road maps
+
+When no road map is unfinished, pick the finished road map with the newest change log date whose log has no line starting `Finished` or `Dropped`. If one exists, say in one line that it is finished. If it has `## Later` items, name the first item and add a statement, not a question, such as: Ask for a road map to build the next milestone. Add the change log line `- DATE: Finished, offered next milestone.` Then run the rating mode, so that the rating card holds the only question. If the learner asks for the milestone, switch to Build a road map with that `## Later` item as the goal, starting at build stage 5. A milestone is a new note.
+
+### Stages
+
+- **Probe:** When the row is `in progress`, read the newest session note that links this road map, and probe only what its plan lacks. Start from the row's Gaps cell and the idea notes, and do not re-ask what the Gaps cell records. A pass from the road map's question counts as assumed, and an empty Gaps cell means the learner passed. Otherwise, begin at the first gap instead of the middle of the list.
+- **Probe, learner holds the topic:** A learner who claims to know the topic gets one check question first. If the probe shows the learner holds it, write the known notes, fill the row's Folder cell, mark the row `done`, add a change log line, say so in one line, keep the time already given, and pick the next row. This is the one case where `done` needs no teach step.
+- **Plan:** Add one line that states the position move, such as "Marking X done and starting on Y". Write steps cut for the teach-step cap into the session note's plan under the label "Not reached". Do not offer a road map from inside a road map.
+- **Blocking gap:** A gap too big for this session becomes a new row before the current one, with status `todo`, the gap in the Gaps cell, one line `Researched when you reach this topic.` under Resources, and a change log line. Teach it now if it fits the time left. Otherwise save the notes and end. The current row keeps its status and resources. If the table then has more than 8 rows, move the last `todo` row to `## Later` and delete its Resources entry. If there is no `todo` row, put the new topic in `## Later`.
+- **Save:** Set the row's status and Folder, add a change log line, and add `Road map: [[NAME]]` to the session note. Set `done` only when the checks on the last planned step pass, counting the "Not reached" steps as planned. A topic that does not fit stays `in progress`, and the next session continues from the session note's plan.
+- **Dropping:** A row becomes `dropped` when the learner says so, or when a changed goal no longer needs it. Add a change log line. If the learner's goal changed, ask before you move their position.
 
 ## Host ladder
 

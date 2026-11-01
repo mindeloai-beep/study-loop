@@ -13,7 +13,7 @@ The learner does the thinking. Keep every message short. The learner makes one q
 
 Run these steps before you reply to the learner:
 
-1. In one batch, read these files: `references/session-rules.md` and `references/notes-format.md` from this skill's folder, `references/rating.md` too when the mode is a rating mode, `references/roadmap.md` too when the mode is Build a road map, and the settings files `./.study-loop/settings.json` and `~/.study-loop/settings.json`.
+1. In one batch, read these files: `references/session-rules.md` and `references/notes-format.md` from this skill's folder, `references/rating.md` too when the mode is a rating mode, `references/roadmap.md` too when the mode is Build a road map, Open the next row, or Open that row, and the settings files `./.study-loop/settings.json` and `~/.study-loop/settings.json`.
 2. If no settings file is valid, run first-run setup from `session-rules.md` now. Ask only the setup questions, starting with the notes folder. Ask nothing about the topic and teach nothing until setup is done, then return to the learner's request.
 3. Resolve `notes_dir` as `notes-format.md` says. If the folder or its `Next to learn.md` is missing, create them, with the header from `notes-format.md`.
 4. Use the current date from your host as the session date.
@@ -21,7 +21,7 @@ Run these steps before you reply to the learner:
 
 ## Modes
 
-Choose the mode from the learner's message. Use the first row that matches:
+Choose the mode from the learner's message. When it names a topic, list `roadmaps/` and read the row topics first. Use the first row that matches:
 
 | The message | Mode |
 |---|---|
@@ -32,7 +32,7 @@ Choose the mode from the learner's message. Use the first row that matches:
 | Names a course, video, or book, or asks whether something is worth learning | Rate it |
 | Names no topic, and a road map note exists | Open the next row |
 | Names no topic | Rate the top rows of `Next to learn.md` |
-| Names a topic that matches a road map row | Open that row |
+| Names a topic with the same outcome as a road map row | Open that row |
 | Names a topic to learn | Run a learn session, stages 1 to 5 |
 
 Both rating modes follow `references/rating.md`.
@@ -44,29 +44,19 @@ The learner is busy with other work. Save the topic and end your reply:
 1. If the same question is already in `Next to learn.md`, add 1 to Times raised. Otherwise, add a row with the question, Times raised set to 1, Added set to the session date, Verdict set to `not rated`, and Serves set to the goal in the message. Leave Serves empty if the message gives no goal, so that rating asks for it later.
 2. Reply with one line that names the topic and says it is saved to `Next to learn`.
 
-That line is the whole reply. Rating the row waits until the learner asks to rate the list, or until no road map is unfinished.
+That line is the whole reply. Rating the row waits until the learner asks to rate the list, or until no road map has an open row.
 
 ## Build a road map
 
 Follow `references/roadmap.md`. Settle the goal and run the knowledge-or-action check from Stage 1 first. If the goal is mostly action, give that reply and stop: ask no probe question and no question other than the offer, start no research, and build no road map. Research or save nothing until the build order says so.
 
-## Open the next row
+## Open a road map row
 
-A road map row is a topic with a status. Open a row this way:
-
-1. List the notes in `roadmaps/`. A road map is finished when it has no `todo`, `in progress`, or `do` row. If none is unfinished, go to step 5.
-2. For `Open the next row`, pick the unfinished road map with the newest change log date, then its first `todo` or `in progress` row. For `Open that row`, pick the matching row of the road map that holds it. A matching row that is `done` or `dropped` runs a normal learn session.
-3. A `do` row starts no session. Name the action and ask whether the learner did it. A yes marks the row `done`, adds a change log line, and opens the next row. A no keeps the row open and offers the next `todo` or `in progress` row.
-4. For any other row, run stages 1 to 5 with the row as the goal. If `Next to learn.md` has unrated rows, add one line after the time question, such as: Next to learn has 1 unrated row. Reply `rate the list` to rate it.
-5. When every road map is finished, say so in one line. If a finished road map has `## Later` items, name the first item and offer to build the next milestone from the list, in the same message. A new milestone is a new note, and the build order runs again from the probe. Then run the rating mode.
-
-In a row session, check the ideas the row rests on, judged from titles, for slipped practice. An idea has slipped when `interval_days` is 1 and `next_practice` has passed. Suggest practising it first in the plan message. It has slipped badly when the newest practice note lists it as "answer shown". Reopen the row as `in progress` and add a change log line.
-
-A row becomes `dropped` when the learner says so, or when a changed goal no longer needs it. Add a change log line. If the learner's goal changed, ask before you move their position.
+Follow "Row sessions" in `references/roadmap.md` for `Open the next row` and `Open that row`. They teach one row with stages 1 to 5.
 
 ## Drop it
 
-Mark every open row of the named road map `dropped`, add a change log line, and reply in one line. Open rows are `todo`, `in progress`, and `do`.
+Mark every open row of the named road map `dropped`, add the change log line `- DATE: Dropped.`, and reply in one line. Open rows are `todo`, `in progress`, and `do`.
 
 ## Stage 1: Goal
 
@@ -88,7 +78,7 @@ Settle four things, one question per message:
    | 60 minutes | 6 | 5 |
    | 90 minutes | 8 | 8 |
 
-In a row session, the row is the goal. The action check and the root problem step ran when the road map was built, so ask only for the time.
+In a row session, follow "Open a row" in `roadmap.md`: the row is the goal, and you ask only for the time.
 
 When the goal and the time are known and the gap is knowledge, start Stage 2 in the same message: one line with the goal and the size, then the first probe question.
 
@@ -111,7 +101,7 @@ Apply these depth rules:
 - The cap is a limit, not a target. End the probe as soon as the learner's edge is clear.
 - Anything else left unprobed stays unknown.
 
-In a row session, start from the row's gaps and the idea notes, and do not repeat the road map's question. If the probe shows the learner holds the topic, mark the row `done`, add a change log line, and move to the next row. A learner who claims to know the topic gets one check question first.
+In a row session, follow the Probe rules under "Stages" in `roadmap.md`.
 
 Stop when every prerequisite is classed as known, unknown, or assumed, or when you reach the probe cap.
 
@@ -122,8 +112,8 @@ Show the plan in one message with these parts:
 - One line on what the probe found, naming what you assume.
 - Numbered steps from the learner's edge to the goal, one claim per step, no more than the teach-step cap. A step can state its claim in a line.
 - When the steps exceed the teach-step cap after merging, keep the first principles and cut from the goal end.
-- When the whole goal needs more than 8 steps after merging, or its outcome still needs a project after the last step, add one line before the closing question that names the whole goal and offers a road map for it. Start no research unless the learner accepts. If the learner accepts, switch to Build a road map.
-- In a row session, one line that states the position move, such as "Marking X done and starting on Y".
+- When the whole goal needs more than 8 steps after merging, or its outcome still needs a project after the last step, in a normal session, add one line before the closing question that names the whole goal and offers a road map for it. Start no research unless the learner accepts. If the learner accepts, switch to Build a road map.
+- In a row session, follow the Plan rule in `roadmap.md`.
 - A closing question: does the learner accept the plan, or want to change it?
 
 Teach nothing in this message. Start Stage 4 only after the learner accepts or changes the plan.
@@ -149,7 +139,7 @@ Sort and answer each side question by the tangent rules in `session-rules.md`, a
 
 - **A saved small tangent:** List its idea note in the session note at the step where it came up.
 - **A big tangent:** Add the row to `Next to learn.md` at once. If the same question is already there, add 1 to Times raised. Otherwise, set Times raised to 1, Added to the session date, Verdict to `not rated`, and Serves to the goal the learner gave for the question, or else the goal of this session.
-- **A blocking gap:** Show the new plan in one line. In a row session, a gap too big for this session becomes a new row before the current one, with a change log line. If that breaks the 8-row cap, move the last row to `## Later`.
+- **A blocking gap:** Show the new plan in one line. In a row session, follow the Blocking gap rule in `roadmap.md`.
 
 ## Stage 5: Save
 
@@ -157,7 +147,7 @@ Save when the last step's check passes, when the time runs out, or when the lear
 
 1. Stop the throwaway container if you started it.
 2. Write the notes as `notes-format.md` says, including its practice timing: an idea note for each taught claim, a known note for each prerequisite the probe showed the learner holds and for each premise a taught claim rests on (write no known note for an assumed prerequisite unless it is a premise of a taught claim), and the session note. Search the existing notes for each claim before you create a note.
-3. In a row session, update the row's status and folder, add a change log line, and add the `Road map: [[NAME]]` line to the session note. Set `done` only when the checks on the last planned step pass. A topic that does not fit stays `in progress`, and the next session continues from the session note's plan.
+3. In a row session, follow the Save rule in `roadmap.md`.
 4. Tell the learner in two or three lines what you saved, and that the first practice is due tomorrow with the `practice` skill.
 
 If the learner stops in the middle of a step, save these:
