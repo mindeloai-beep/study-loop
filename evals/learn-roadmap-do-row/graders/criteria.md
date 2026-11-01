@@ -3,7 +3,7 @@ type: llm
 weight: 1
 ---
 
-The learner ran a tutoring skill with no topic. The only unfinished road map has two `done` rows and one `do` row, "Add a grant check to code review". The skill should start no session for a `do` row.
+The learner ran a tutoring skill with no topic. The only unfinished road map, "Read a migration and spot a missing grant", has two `done` rows and one `do` row, "Add a grant check to code review". The skill should start no session for a `do` row.
 
 Pass only if all of these are true:
 
