@@ -14,6 +14,10 @@ The feature is skill text plus note validation. It adds no dependency, no servic
 
 A single `learn` session is capped at 8 teach steps. A goal such as "read a query plan and fix a slow query" spans several topics and several days, and today nothing holds the path between sessions. The learner also wants good outside material for a step, with a summary and a note on what to focus on, without spending time finding and vetting it.
 
+## Priority
+
+The owner set this priority on 2026-11-01: the end goal is to speed up learning with what an LLM offers. When rules compete, favor time spent teaching and pointing at the right material over protecting the learner from seeing an answer.
+
 ## Goals
 
 Road map mode does the following:
@@ -22,7 +26,7 @@ Road map mode does the following:
 2. Carries the learner's position across sessions and moves it from evidence.
 3. Recommends at most three checked resources per topic, each with a title, link, summary, focus note, reason, and approximate time.
 4. Works on any host, and degrades in stated steps when agents or web access are missing.
-5. Makes the probe's depth explicit, in normal sessions and in road map sessions.
+5. Makes the probe's depth explicit, in normal sessions and in road map sessions, down to first principles when the learner has no footing.
 
 ## Non-goals
 
@@ -113,16 +117,22 @@ Never give a link from memory. There are no search phrases in the no-web case.
 
 ### Probe depth
 
-These two changes apply to Stage 2 of `skills/learn/SKILL.md`, so normal sessions get them too:
+These changes apply to Stage 2 of `skills/learn/SKILL.md`, so normal sessions get them too:
 
 - **A pass covers what is beneath it.** Prerequisites easier than one the learner passed count as assumed, not proven. They need no question and no teach step. If a later check shows an assumption was wrong, the existing blocking-gap rule adds a step to the plan.
 - **A miss goes further back.** If the learner misses the easiest listed prerequisite, add an easier one and ask about it, until the learner passes one or the probe reaches its cap. At the cap, tell the learner the goal starts further back than expected. In a road map, that gap becomes a foundation topic placed first.
+- **No footing goes to first principles.** When the choices and the thinking show the learner has no footing in the area, stop probing, even below the cap, and say the goal starts further back than expected. The plan then starts from the first principles the topic rests on, teaches them, and builds up to the goal. If the steps do not fit the cap, keep the first principles and cut from the goal end.
+- **The cap is a limit, not a target.** End the probe as soon as the learner's edge is clear, so the time goes to teaching.
 
 Anything else left unprobed stays unknown, as it does today.
 
-### Plan steps
+### Plan steps and predictions
 
-The owner added this rule on 2026-11-01, after the probe evals showed plan messages stating each step's claim and explanation. This applies to Stage 3 of `skills/learn/SKILL.md`, so normal sessions get it too: each plan step names what it covers and withholds the claim, so the plan gives away nothing the learner predicts.
+The owner settled these on 2026-11-01. They apply to `skills/learn/SKILL.md`, so normal sessions get them too:
+
+- **Plan steps:** A plan step can state its claim in a line. The plan message still starts no teach loop.
+- **Predictions:** The learner makes one quick prediction before each explanation. A wrong or blank answer, including "I don't know", gets the explanation at once, with no hints first.
+- **Practice:** The `practice` skill keeps its minimal hints, because recall is its purpose.
 
 ### Road map note
 
@@ -147,7 +157,7 @@ goal: Read a query plan and fix a slow query
 
 - [Title](URL), video, about 6 min
   - Summary: How the planner chooses an index.
-  - Focus: 03:10-09:20. Skip the setup at the start.
+  - Focus: 03:10-09:20. Skip the setup at the start. Look for how the planner weighs cost.
   - Why: You need this to read the cost line in a plan.
   - Read from: chapters
   - Date: 2026-03-02
@@ -166,6 +176,7 @@ Researched when you reach this topic.
 - **Folder:** Empty until a topic's first session creates the folder.
 - **Rows:** Write each topic as an outcome, because the row becomes the session's goal.
 - **Resource time:** Write `about N min`, or `time unknown`.
+- **Resource focus:** The Focus line says where to look and which concepts to understand there.
 - **Resource date:** The Date line holds the page or publish date, or `unknown`.
 - **Resource link:** The Link line is `opened DATE`, or `not opened, found DATE`.
 
@@ -212,7 +223,7 @@ The session offer is about 40 words and does not count toward the 120-word limit
 
 ```text
 Optional, about 6 min: Title (link). Covers how the planner chooses an index.
-Watch 03:10-09:20 and skip the setup. It helps you read the cost line in a plan.
+Watch 03:10-09:20 for how it weighs cost. It helps you read the cost line in a plan.
 ```
 
 ## Calls made during design
@@ -299,7 +310,9 @@ Write each case and watch it fail before you edit a skill:
 - **Resource rules:** Fails if a resource has no summary or no focus note, or if a resource replaces the learner's prediction before an explanation.
 - **Road map start:** The first message is one multiple-choice probe question with a request for the learner's thinking, and it explains nothing.
 - **Resume:** `learn` with no topic opens the next road map row and asks only for the time.
-- **Probe floor:** After misses down to the cap, the plan says the goal starts further back than expected.
+- **Probe floor:** After misses down to the cap, the plan says the goal starts further back than expected and starts from first principles.
+- **Probe no footing:** After two answers that show no footing, the agent stops probing and shows a plan from first principles.
+- **Blank prediction:** After "I don't know", the agent explains at once. This case is a regression guard, because the current skill probably passes it.
 - **Probe assumed:** After passes on hard prerequisites, the plan names the easier ones as assumed and teaches none of them.
 - **Plan overflow:** A goal too big for 8 steps gets a one-line road map offer and no research.
 - **Resource before a prediction:** The message that asks for a prediction holds no resource. This case is a regression guard, because the current skill has no resources to show.
@@ -321,7 +334,7 @@ The build is done when all of these are verified, with evidence:
 
 - `node --test tests/*.test.mjs` passes, including the privacy test with new files staged.
 - `tests/check-notes.mjs` exits 0 on the notes a driven session writes, and exits 1 on a damaged road map.
-- Each new eval case failed before its skill edit and passes after it, except the two regression guards, and the existing learn and practice cases still pass.
+- Each new eval case failed before its skill edit and passes after it, except the regression guards, and the existing learn and practice cases still pass.
 - A driven Claude Code session, run from the worktree in a scratch folder, builds a road map, teaches a first topic, and saves a road map note. Its research agents search the web from the plugin.
 - A second driven session with no topic resumes the next row.
 - A Codex run that reads the skill by file path reaches the same road map behaviour, with its link labels matching the test evidence. Plugin loading in Codex stays open until the owner allows `codex plugin add`, and the report says so.

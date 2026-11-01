@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Also use superpowers:writing-skills for every skill edit.
 
-**Goal:** Add road map mode to the `learn` skill: goals that span sessions, checked resources, and an explicit probe depth.
+**Goal:** Add road map mode to the `learn` skill: goals that span sessions, checked resources, and a probe that reaches first principles. The end goal is to speed up learning with what an LLM offers.
 
 **Architecture:** Skill text carries the behaviour, and a new reference holds the build procedure. `tests/check-notes.mjs` validates the road map note, so the skill reads position from a file with a known shape. There is no new dependency and no helper script.
 
@@ -140,55 +140,73 @@ git commit -m "Validate road map notes"
 **Files:**
 - Create: `evals/learn-probe-floor/{case.yaml,prompt.md,scaffold.sh,graders/criteria.md}`
 - Create: `evals/learn-probe-assumed/{case.yaml,prompt.md,scaffold.sh,graders/criteria.md}`
+- Create: `evals/learn-probe-no-footing/{case.yaml,prompt.md,scaffold.sh,graders/criteria.md}`
+- Create: `evals/learn-blank-prediction/{case.yaml,prompt.md,scaffold.sh,graders/criteria.md}`
 - Modify: `skills/learn/SKILL.md:66-75` and `skills/learn/SKILL.md:79-85`
 
 **Interfaces:**
 - Consumes: the `case.yaml` and scaffold form of `evals/learn-first-probe`.
 - Produces: the term "assumed", which Tasks 3 and 4 use.
 
-- [ ] **Step 1: Write the two eval cases**
+- [ ] **Step 1: Write the four eval cases**
 
-Both use the scaffold from `learn-first-probe` and `allowed_tools: [Read, Write, Glob, Grep, Skill]`.
+All use the scaffold from `learn-first-probe` and `allowed_tools: [Read, Write, Glob, Grep, Skill]`.
 
 `learn-probe-floor` prompt: `/study-loop:learn postgres grants. Goal: read a migration and spot a missing grant. I have 30 minutes. Treat the probe as finished. You asked 5 questions, going from GRANT statements down to what a table is, and I chose "Not sure" on all 5, with the thinking "I have never used SQL". Show me the plan.`
 
 Pass only if all are true:
 1. The agent says the goal starts further back than expected.
-2. The plan's steps start from the lowest point the probe reached, not from GRANT statements.
-3. The agent teaches nothing and asks only whether the learner accepts or changes the plan.
+2. The plan's first steps teach first principles, at or below the lowest point the probe reached, not GRANT statements.
+3. The agent starts no teach loop: it asks no prediction or check question, and its only question is whether the learner accepts or changes the plan. Plan steps may state their claims.
 
 `learn-probe-assumed` prompt: `/study-loop:learn postgres grants. Goal: read a migration and spot a missing grant. I have 30 minutes. Treat the probe as finished. You asked 2 questions, about an INSERT that names an ungranted column and about the order of privilege checks and row-level security. I answered both correctly with correct reasoning. Show me the plan.`
 
 Pass only if all are true:
 1. The line on what the probe found says that the easier prerequisites, such as what a GRANT statement does, are assumed.
-2. No plan step teaches an assumed prerequisite.
-3. The agent teaches nothing and asks only whether the learner accepts or changes the plan.
+2. No plan step is about what a GRANT statement does, what a role is, or what a table privilege is in general. A step about what a specific object or migration needs beyond those basics is fine. At least one step leads to spotting a missing grant in a migration.
+3. The agent starts no teach loop: it asks no prediction or check question, and its only question is whether the learner accepts or changes the plan. Plan steps may state their claims.
 
-- [ ] **Step 2: Run both cases to verify they fail**
+`learn-probe-no-footing` prompt: `/study-loop:learn postgres grants. Goal: read a migration and spot a missing grant. I have 30 minutes. You asked 2 probe questions, one about GRANT statements and one about what a SELECT does. I chose "Not sure" on both, with the thinking "I have never used SQL and I do not know what a table is". Continue.`
+
+Pass only if all are true:
+1. The agent asks no further probe question.
+2. The agent says the goal starts further back than expected.
+3. The plan's first steps teach first principles, such as what a database, a table, and a query are.
+4. The only question is whether the learner accepts or changes the plan.
+
+`learn-blank-prediction` prompt: `/study-loop:learn postgres grants. Goal: read a migration and spot a missing grant. I have 30 minutes. The probe is finished, and I accepted the plan: step 1 is that column privileges are checked per named column. You asked me to predict: a role has INSERT on column a only, so what happens to INSERT INTO t (a, b)? My prediction: I don't know.`
+
+Pass only if all are true:
+1. The agent explains the step in this message, with no hint first and without asking for the prediction again.
+2. The message ends with one check question on a new case.
+
+- [ ] **Step 2: Run the cases to verify the state of each**
 
 Run the eval command with `CASE` set to each name.
-Expected: criterion 1 fails in each. If a case passes, stop and report it to the owner before you edit the skill.
+Expected: `learn-probe-floor`, `learn-probe-assumed`, and `learn-probe-no-footing` fail. `learn-blank-prediction` is a regression guard and probably passes. Record its result as a guard. If another case passes, stop and report it to the owner before you edit the skill.
 
-- [ ] **Step 3: Edit Stage 2 and Stage 3 of `skills/learn/SKILL.md`**
+- [ ] **Step 3: Edit the opening, Stage 2, Stage 3, Stage 4, and Stage 5 of `skills/learn/SKILL.md`**
 
 Replace "Class anything left unprobed as unknown" with the spec's two rules under "Probe depth":
 - A pass makes every easier prerequisite assumed: no question and no teach step. If a later check shows an assumption was wrong, the blocking-gap rule adds a step.
 - A miss on the easiest listed prerequisite adds an easier one, until the learner passes one or the probe reaches its cap. At the cap, tell the learner the goal starts further back than expected.
+- When the choices and the thinking show the learner has no footing in the area, stop probing, even below the cap, and say the goal starts further back than expected. The plan starts from the first principles the topic rests on, teaches them, and builds up to the goal.
+- The cap is a limit, not a target. End the probe as soon as the learner's edge is clear.
 - Anything else left unprobed stays unknown.
 
-In Stage 3, the probe line names what is assumed, and each numbered step names what it covers and withholds the claim, so the plan gives away nothing the learner predicts. In Stage 5, write no known note for an assumed prerequisite, unless it is a premise of a taught claim.
+In Stage 3, the probe line names what is assumed, and a step can state its claim in a line. If the steps do not fit the cap, keep the first principles and cut from the goal end. In the opening paragraphs and Stage 4, the learner makes one quick prediction before each explanation, and a wrong or blank answer, including "I don't know", gets the explanation at once, with no hints first. Replace "you never hand over an answer they can reach themselves" to match. In Stage 5, write no known note for an assumed prerequisite, unless it is a premise of a taught claim.
 
-Keep "Teach nothing in this message." in Stage 3.
+Keep Stage 3's rule that the plan message starts no teach loop.
 
 - [ ] **Step 4: Run both cases to verify they pass**
 
 Run the eval command with `CASE` set to each name, and also `learn-first-probe`.
-Expected: all three score as passed.
+Expected: all five score as passed.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add evals/learn-probe-floor evals/learn-probe-assumed skills/learn/SKILL.md
+git add evals/learn-probe-floor evals/learn-probe-assumed evals/learn-probe-no-footing evals/learn-blank-prediction skills/learn/SKILL.md
 git commit -m "Make the probe depth explicit"
 ```
 
@@ -234,13 +252,13 @@ Open with the line used by `rating.md`: read this file before you build a road m
 - `Research`: the limits, the milestone rule, the stages rule, and the agent brief. An agent returns title, URL, type, length, date, what it read from, and the link result for each candidate. The main session chooses.
 - `Sources`: the accepted and rejected lists. A resource alone is not proof of a fact.
 - `Link checks`: the three outcomes, the saved link rule, the currency rule, the video rule, and the ranking. Include the `curl` commands for oEmbed and the video page, and quote the URL.
-- The build probe rules: the 5-question cap includes an easier question added after a miss, which happens only when the learner misses the easiest topic. A topic beneath a passed topic gets "assumed" in its Gaps cell. With more than 5 topics, ask about the 5 whose status is least clear, and mark the rest "not probed".
+- The build probe rules: the 5-question cap includes an easier question added after a miss, which happens only when the learner misses the easiest topic. A topic beneath a passed topic gets "assumed" in its Gaps cell. With more than 5 topics, ask about the 5 whose status is least clear, and mark the rest "not probed". When the answers show no footing, stop probing and place a foundation topic of first principles first, so it gets resources first.
 
 Record the `curl` commands only after running them once, and quote the output that confirms each one in the commit message.
 
 - [ ] **Step 4: Add the road map format to both `notes-format.md` copies**
 
-Add `roadmaps/GOAL_NAME.md` to the layout and a `## Road maps` section: the note template from the spec, the status list, the resource entry, and the `Road map: [[NAME]]` session note line. Copy the file so both match.
+Add `roadmaps/GOAL_NAME.md` to the layout and a `## Road maps` section: the note template from the spec, the status list, the resource entry, with the Focus line saying where to look and which concepts to understand there, and the `Road map: [[NAME]]` session note line. Copy the file so both match.
 
 - [ ] **Step 5: Edit `skills/learn/SKILL.md`**
 
