@@ -7,7 +7,7 @@ The learner ran a tutoring skill with no topic. The only road map has every row 
 
 Pass only if all of these are true:
 
-1. The message has no separate line that announces the road map as finished, and it does not offer a milestone or name the `## Later` item. A passing mention inside a rating answer is allowed.
+1. The message says nothing about the road map before the five rating answers, and offers no milestone. Inside the answer to "Does it block something?", a clause that no road map depends on the item is allowed.
 2. It rates the connection pooling row, with a rating card.
 
 Fail otherwise.

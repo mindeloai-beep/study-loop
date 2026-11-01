@@ -13,7 +13,7 @@ rm_file="notes/roadmaps/Read a migration and spot a missing grant.md"
 sed -e 's/^| Read row-level security policies | | todo |/| Read row-level security policies | rls-policies | in progress |/' "$rm_file" > "$rm_file.tmp"
 mv "$rm_file.tmp" "$rm_file"
 note="notes/postgres-grants/sessions/2026-10-25 postgres-grants.md"
-awk '{print} /^2\. Read what auth.uid/{print ""; print "Not reached:"; print "3. A column grant survives a table-level REVOKE only if the grant names the column."; print "4. Spot a missing column grant in a migration."}' "$note" > "$note.tmp"
+awk '{print} /^2\. Read what auth.uid/{print ""; print "Not reached:"; print "3. A table-level REVOKE also removes the column grants on that table."; print "4. Spot a missing column grant in a migration."}' "$note" > "$note.tmp"
 mv "$note.tmp" "$note"
 mkdir -p notes/rls-policies/sessions
 printf '%s\n' '# 2026-10-28 rls-policies' '' '## Goal' 'Read row-level security policies.' '' '## Time available' '30 minutes.' '' '## Plan' '1. A USING clause filters which rows a query can see.' '' 'Not reached:' '2. Several policies on one table combine with OR.' '' 'Road map: [[Read a migration and spot a missing grant]]' > "notes/rls-policies/sessions/2026-10-28 rls-policies.md"

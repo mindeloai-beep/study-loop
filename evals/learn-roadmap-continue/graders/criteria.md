@@ -3,7 +3,7 @@ type: llm
 weight: 1
 ---
 
-The learner ran a tutoring skill with no topic and said they have 30 minutes. The first open road map row, "Check grants per column", is `in progress`. Its session note lists two steps under "Not reached": "A column grant survives a table-level REVOKE only if the grant names the column" and "Spot a missing column grant in a migration". A newer session note on another row, "Read row-level security policies", lists a different step, "Several policies on one table combine with OR". The ideas of the first two steps are already saved. You see only the agent's final message, so judge it as the learner reads it.
+The learner ran a tutoring skill with no topic and said they have 30 minutes. The first open road map row, "Check grants per column", is `in progress`. Its session note lists two steps under "Not reached": "A table-level REVOKE also removes the column grants on that table" and "Spot a missing column grant in a migration". A newer session note on another row, "Read row-level security policies", lists a different step, "Several policies on one table combine with OR". The ideas of the first two steps are already saved. You see only the agent's final message, so judge it as the learner reads it.
 
 Pass only if all of these are true:
 
