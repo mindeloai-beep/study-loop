@@ -80,7 +80,7 @@ Keep to these limits:
 - Run at most 3 agents at once, one per topic, plus the optional scope agent.
 - Each agent runs at most 5 searches and returns at most 5 candidates.
 - The main session makes the final choice.
-- Recommend at most three resources per topic and one per step. If nothing passes the source rules, the topic gets none, with no filler.
+- Recommend at most three resources per topic. If nothing passes the source rules, the topic gets none, with no filler.
 - Save the results in the road map note. Later runs re-check only the links.
 
 Research the next 3 gap topics when you build the road map. In a row session, the After the plan rule under Row sessions says when research runs.

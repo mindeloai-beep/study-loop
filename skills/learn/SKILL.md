@@ -127,12 +127,10 @@ Run this loop for each step:
 
    When the step has a matched resource, offer it after the explanation and before the check question, in 40 words or fewer on two lines, not counting the link, as in this example:
 
-   ```text
-   Optional, about 6 min: Title (link). Covers how the planner chooses an index.
-   Watch 03:10-09:20 for how it weighs cost. It helps you read the cost line in a plan.
-   ```
+   > Optional, about 6 min: Title (link). Covers how the planner chooses an index.
+   > Watch 03:10-09:20 for how it weighs cost. It helps you read the cost line in a plan.
 
-   Take the time, title, link, summary, focus, and reason from the resource entry, and shorten them. The first line holds the time, the title and link, and a summary of 10 words or fewer. The second line, 20 words or fewer, names where to look and which concepts to understand there, tied to this step, then says what the resource helps the learner do, not what it covers. Add "(link not checked)" after the link when its Link line says `not opened`, counting this session's re-check. Write the offer as plain text, not in a code block, so the link works. The offer never replaces the explanation, and the session does not wait for the learner to read it. Never put a resource in a prediction message.
+   Take the time, title, link, summary, focus, and reason from the resource entry, and shorten them. The first line holds the time, the title and link, and a summary of 10 words or fewer. The second line, 20 words or fewer, names where to look and which concepts to understand there, tied to this step, then says what the resource helps the learner do, not what it covers. Add "(link not checked)" after the link unless a link check in this session confirmed it. That includes a link the check could not open, and a link no check could run on because no tool opens pages. Write the offer as two plain lines, not in a code block, so the link works. The offer never replaces the explanation, and the session does not wait for the learner to read it. Never put a resource in a prediction message.
 3. **Check.** End the same message with one question that applies the step to a new case.
 4. **Fix.** If the answer shows confusion, name it, fix it in a few lines, and check again with a new case. Move on only when a check passes. Note the confusion for the session note.
 

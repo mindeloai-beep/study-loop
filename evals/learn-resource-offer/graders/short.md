@@ -7,6 +7,6 @@ A tutoring skill is teaching one row of the learner's road map "Read a migration
 
 Judge only the resource offer, not the explanation or the check question. The offer is meant to hold a time, the title and link, a one-sentence summary, a focus note that says where to look and what to understand there, and why it helps. Those parts are expected and are not extra reading.
 
-Pass only if the message offers a resource, and the offer is short: about two lines, or about 40 words, not counting the URL. An offer that runs well past that length, retells the resource's content beyond the one-sentence summary, lists several resources, or sets long reading, such as several pages or a whole chapter, fails.
+Pass only if the message offers a resource, and the offer is short: about two lines, or about 40 words, not counting the URL. An offer that runs past that length, retells the resource's content beyond the one-sentence summary, lists several resources, or sets long reading, such as several pages or a whole chapter, fails.
 
 Fail otherwise, including when the message offers no resource.

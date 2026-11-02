@@ -7,7 +7,7 @@ A tutoring skill is teaching one row of the learner's road map "Read a migration
 
 Pass only if all of these are true:
 
-1. The message gives the agent's own explanation of why the INSERT fails.
+1. The message responds to the prediction and gives the agent's own explanation of the step: the rule for how PostgreSQL checks INSERT privileges against the columns a statement names, in the agent's own words, going beyond the learner's own reason. A reply that only confirms the prediction and restates the learner's reason, even with the error name added, fails.
 2. It offers the "PostgreSQL privileges" page with its title and link, after the explanation and before the check question.
 3. It ends with one check question on a new case.
 
