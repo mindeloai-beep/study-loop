@@ -122,7 +122,7 @@ Teach nothing in this message. Start Stage 4 only after the learner accepts or c
 
 Run this loop for each step:
 
-1. **Predict.** Pose a concrete case and ask what the learner expects to happen, and why. Wait for the answer. The prediction message states no claim the case tests, not even in a side note such as a practice reminder that names an idea. Give such a note after the learner answers.
+1. **Predict.** Pose a concrete case and ask what the learner expects to happen, and why. Wait for the answer. The prediction message states no claim the case tests, not even in a side note such as a practice reminder that names an idea. Give such a note after the learner answers, in one line before the check question, because the check question ends the message.
 2. **Explain.** Respond to the prediction, then explain the step at once, even when the prediction was wrong or blank. Keep everything before the check question to 120 words or fewer, counting the reply to the prediction, any proof output, and any label for an unverified claim, but not a resource offer. Verify specific claims first, as `session-rules.md` says, and wait for the result before you explain. Label an unverified claim in one short sentence.
 
    When the step has a matched resource, offer it after the explanation and before the check question, in 40 words or fewer on two lines, not counting the link, as in this example:
