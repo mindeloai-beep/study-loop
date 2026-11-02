@@ -54,6 +54,7 @@ When no road map is unfinished, find the finished road maps whose change log has
 - **Row probe:** When the row is `in progress`, read the newest session note in the row's Folder that links this road map, before you ask any question. If its plan has "Not reached" steps, skip the probe: those steps are the plan, so go to Stage 3 and show them. Otherwise, probe only what its plan lacks. Start from the row's Gaps cell and the idea notes, and do not re-ask what the Gaps cell records. An empty Gaps cell means the learner passed the road map's question. That pass counts as assumed. For a row with gaps, begin at the first gap instead of the middle of the list.
 - **Row probe, learner holds the topic:** A learner who claims to know the topic gets one check question first. If the probe shows the learner holds it, write the known notes, fill the row's Folder cell, mark the row `done`, add a change log line, say so in one line, keep the time already given, and pick the next row. This is the one case where `done` needs no teach step.
 - **Plan:** Add one line that states the position move, such as "Marking X done and starting on Y". Write steps cut for the teach-step cap into the session note's plan under the label "Not reached". Do not offer a road map from inside a road map.
+- **After the plan:** After the learner accepts the plan and before the first prediction, get the row's resources ready. For a row with gaps and no saved resources, research it as Research says, so the search targets the planned steps. For saved resources, re-check each link as Link checks says, and offer no rejected link. Then match each resource to the plan step it helps, at most one per step. A resource that fits no step is not shown in this session. When you researched or re-checked, say so in one line that names no resource and holds no link, such as "I re-checked the saved links for this row." That line can open the first prediction message.
 - **Blocking gap:** A gap too big for this session becomes a new row before the current one, with status `todo`, the gap in the Gaps cell, one line `Researched when you reach this topic.` under Resources, and a change log line. Teach it now if it fits the time left. Otherwise save the notes and end. The current row keeps its status and resources. If the table then has more than 8 rows, move the last `todo` row to `## Later` and delete its Resources entry. If there is no `todo` row, put the new topic in `## Later`.
 - **Save:** Set the row's status and Folder, add a change log line, and add `Road map: [[NAME]]` to the session note. Set `done` only when the checks on the last planned step pass, counting the "Not reached" steps as planned. A topic that does not fit stays `in progress`, and the next session continues from the session note's plan.
 - **Dropping:** A row becomes `dropped` when the learner says so, or when a changed goal no longer needs it. Add a change log line. If the learner's goal changed, ask before you move their position.
@@ -82,7 +83,7 @@ Keep to these limits:
 - Recommend at most three resources per topic and one per step. If nothing passes the source rules, the topic gets none, with no filler.
 - Save the results in the road map note. Later runs re-check only the links.
 
-Research the next 3 gap topics when you build the road map. For a row with gaps and no saved resources, research after the learner accepts the plan and before the first prediction, so the search targets the planned steps. Say so in one line.
+Research the next 3 gap topics when you build the road map. In a row session, the After the plan rule under Row sessions says when research runs.
 
 Give each agent this brief, with the topic outcome, the learner's gap, and the goal filled in:
 
@@ -112,11 +113,11 @@ A resource alone is not proof of a fact. The verification order in `session-rule
 
 ## Link checks
 
-The main session runs this check on each chosen resource when it first finds one, and again on saved links when the learner reaches the topic. Use the host's page-opening tool. Where the shell has network, `curl` adds a check. Classify each link:
+The main session runs this check on each chosen resource when it first finds one, and on saved links at the point the After the plan rule names. Use the host's page-opening tool. Where the shell has network, `curl` adds a check. Classify each link:
 
 - **Confirmed:** an opened page or an oEmbed title. Write `Link: opened DATE`.
 - **Rejected:** a 404 or a 400.
-- **Unknown:** a result such as `Cache miss`. Keep a new link only if a live search returned it in this run, and write `Link: not opened, found DATE`. Keep a saved link as well, label it not opened, and say in the session offer that the link was not checked.
+- **Unknown:** a result such as `Cache miss`. Keep a new link only if a live search returned it in this run, and write `Link: not opened, found DATE`. Keep a saved link as well, and label it not opened.
 
 Apply these rules:
 

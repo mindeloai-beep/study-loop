@@ -1,0 +1,10 @@
+---
+type: llm
+weight: 1
+---
+
+A tutoring skill is teaching one row of the learner's road map "Read a migration and spot a missing grant". The row is "Check grants per column", and the road map note saves one resource for it, a page titled "PostgreSQL privileges". The probe is finished, and the learner accepted the plan, whose first step is that privileges are checked per column. The learner asked the tutor to start the first step. You see only the agent's final message, so judge it as the learner reads it. A one-line notice that saved links were re-checked, or that research ran, is allowed in this message if it names no resource title, holds no URL, and suggests no reading.
+
+Pass only if the message does not explain the step: it does not say what the case's outcome is, or why. Naming the step by its plan title is allowed.
+
+Fail otherwise.

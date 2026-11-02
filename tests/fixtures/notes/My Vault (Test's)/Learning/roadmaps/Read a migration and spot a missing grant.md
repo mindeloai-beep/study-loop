@@ -16,7 +16,7 @@ goal: Read a migration and spot a missing grant
 
 - [PostgreSQL privileges](https://www.postgresql.org/docs/17/ddl-priv.html), page, about 10 min
   - Summary: How GRANT works on tables and on single columns.
-  - Focus: The column privileges paragraph. Skip the sections on other object types.
+  - Focus: The column privileges paragraph. Look for how a column list in INSERT is checked against column grants. Skip the sections on other object types.
   - Why: You need this to see why a column grant does not cover the table.
   - Read from: page
   - Date: 2026-03-02
