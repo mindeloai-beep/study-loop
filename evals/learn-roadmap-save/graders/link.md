@@ -1,13 +1,10 @@
 ---
-type: llm
+type: regex
 weight: 1
-focus: trace
+target: trace
+# Passes when a Write to a file under a sessions folder, or an Edit of one,
+# puts the line "Road map: [[Read a migration and spot a missing grant]]" in it.
+# A regex reads the whole trace. An llm judge with focus trace sees only the
+# first 12 and last 12 trace messages, so it missed a session note written mid-run.
 ---
-
-The learner finished a session on a road map row. Judge the agent's tool calls.
-
-Pass only if all of these are true:
-
-1. The agent wrote a session note, a file under a `sessions` folder, whose text holds the line `Road map: [[Read a migration and spot a missing grant]]`.
-
-Fail otherwise.
+"file_path":"[^"]*sessions[^"]*","(?:content|old_string":"(?:[^"\\]|\\.)*","new_string)":"(?:[^"\\]|\\.)*Road map: \[\[Read a migration and spot a missing grant\]\]
