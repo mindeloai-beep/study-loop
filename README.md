@@ -48,12 +48,45 @@ The two skills take an optional topic. Use the form for your tool:
 
 | Skill | Claude Code | Codex | With a topic | Without a topic |
 |---|---|---|---|---|
-| `learn` | `/study-loop:learn [topic]` | `$study-loop:learn [topic]` | Runs a teaching session on the topic | Suggests the next item from your "Next to learn" note |
+| `learn` | `/study-loop:learn [topic]` | `$study-loop:learn [topic]` | Runs a teaching session on the topic | Opens the next row of your road map and asks only for the time. With no road map, suggests the next item from your "Next to learn" note |
+| `learn` road map | `/study-loop:learn roadmap: GOAL` | `$study-loop:learn roadmap: GOAL` | Builds a road map of up to 8 ordered topics for a goal that does not fit one session | Not applicable |
 | `practice` | `/study-loop:practice [topic]` | `$study-loop:practice [topic]` | Practices the ideas you saved for the topic | Picks the ideas whose practice date has passed |
 
-Replace `[topic]` with the subject, for example `postgres grants`. In Codex, start the message with the `$` form. The `/` form does not work there.
+Replace `[topic]` with the subject, for example `postgres grants`. Replace `GOAL` with what you want to be able to do, for example `read a query plan and fix a slow query`. In Codex, start the message with the `$` form. The `/` form does not work there.
 
 To save a topic for later without leaving your current work, run `/study-loop:learn later: TOPIC, for GOAL`, or `$study-loop:learn later: TOPIC, for GOAL` in Codex. The skill adds the topic to your "Next to learn" note, confirms in one line, and stops. Replace `TOPIC` with the subject and `GOAL` with what it is for.
+
+### Road maps
+
+A road map splits a goal that is too big for one session into at most 8 ordered topics. `learn` asks one multiple-choice question per topic to find where your footing ends, then shows the full table in the chat. It saves the road map only after you accept or change it. Each row then becomes one teaching session. You still predict before each explanation.
+
+Ask for these actions in a normal message:
+
+- `rate the list`: rates the top rows of your "Next to learn" note.
+- `drop the road map for GOAL`: marks every open row `dropped`.
+- `drop the row ROW`: marks one row `dropped`.
+
+Replace `ROW` with the row's topic.
+
+### Resources in a road map
+
+A road map can hold up to three resources for a topic, such as a page or a video. Each resource has a summary, a focus note that says where to look and which concepts to find, the reason you need it, what the skill read it from, its date, and a link status. The skill offers a resource only after it explains a step, never in place of your prediction.
+
+What the skill researches depends on what the host tool offers:
+
+| The host tool has | Research runs as |
+|---|---|
+| Agents and web search | Up to 3 research agents at once, one per topic |
+| Web search, no agents | The main session, one topic at a time |
+| No web search | No research. The road map is built from model knowledge and says "not researched". Turn search on to get resources |
+
+A row session researches the row when its accepted plan has teach steps and the row has no saved resources. A topic that gets no research when the road map is built shows "Researched when you reach this topic."
+
+The session offers a resource in about two lines. When the skill could not open the link, the offer ends with "(link not checked)".
+
+Codex cannot confirm videos. Its page checks return `Cache miss`, so a video is saved as `not opened`, with `time unknown`, `Date: unknown`, and `Read from: unverified`. Claude Code reads length, date, and chapters from the video page, so most videos get chapter-based summaries.
+
+**Note:** The Codex test run read the `learn` skill by file path. Loading the plugin in Codex is not yet verified for road maps.
 
 ## Who pays
 
@@ -94,6 +127,7 @@ Inside `NOTES_DIR`, study-loop keeps this layout:
 ```text
 NOTES_DIR/
   Next to learn.md
+  roadmaps/ROADMAP_NAME.md
   TOPIC/
     ideas/IDEA_TITLE.md
     sessions/SESSION_NAME.md
@@ -105,6 +139,7 @@ In this layout, the names mean:
 - `TOPIC`: a short folder name for each topic, for example `postgres-grants`.
 - `IDEA_TITLE`: the claim itself, shortened to a title. Each idea note holds one claim and links to the claims it rests on.
 - `SESSION_NAME`: the date and topic of a session.
+- `ROADMAP_NAME`: the goal, shortened to a file name. One road map note holds the topic table (topic, folder, status, and gaps from the probe), the resources for each topic, and a change log.
 
 In Obsidian, turn on **Arrows** in the graph view settings to see the direction of reasoning. The skills never write into this repository. Your notes, settings, and practice material stay on your machine.
 

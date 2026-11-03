@@ -95,7 +95,7 @@ The skill moves the learner's position itself, from evidence, and says so in one
 - Each agent runs at most 5 searches and returns at most 5 candidates. The main session makes the final choice.
 - A road map holds at most 8 topics. A bigger goal gets a first milestone.
 - Results are saved in the road map note, and only links are re-checked later.
-- When the road map is built, only the next 3 gap topics get resources. Later topics show "researched when you reach this topic".
+- When the road map is built, only the next 3 gap topics get resources. Every topic that gets no research at build, including assumed and passed topics, shows "Researched when you reach this topic." The words "not researched" are used only with no web. This changed on 2026-11-02, after the driven session, under the ledger ruling of that date.
 
 ### Accepted sources
 
@@ -242,7 +242,7 @@ The owner heard most of these and did not object. They are the designer's calls,
 - **Probed topics at build time:** A topic the learner passes at build time stays `todo` with no gaps and gets no resources yet. Its session probe settles it.
 - **The build probe and the depth rules:** The build's 5-question cap covers every question, including an easier one added after a miss. Add an easier question only when the learner misses the easiest topic. A topic beneath a passed topic counts as assumed and gets "assumed" in its Gaps cell, with no question and no research. This takes priority over the next rule.
 - **Topics beyond the question cap:** With more than 5 topics, ask about the 5 whose status is least clear, and treat the rest as gap topics marked "not probed".
-- **When later research runs:** For a row with gaps and no saved resources, research runs after the learner accepts the plan and before the first prediction, so the search targets the planned steps. Saved links are re-checked at the same point. The skill says so in one line.
+- **When later research runs:** Research runs after the learner accepts the plan and before the first prediction, when the accepted plan has teach steps and the row has no saved resources, whatever its Gaps cell said. The search then targets the planned steps. Saved links are re-checked at the same point. The skill says so in one line. This changed on 2026-11-02, after the driven session, under the ledger ruling of that date. The earlier rule covered only a row with gaps.
 - **Matching resources to steps:** The main session matches saved resources to plan steps. A resource that fits no step is not shown in the session.
 - **Slipped ideas:** An idea has slipped when `interval_days` is 1 and `next_practice` has passed. It has slipped badly when the newest practice note lists it as "answer shown". Which ideas the next topic rests on is judged from titles.
 - **Validation:** `tests/check-notes.mjs` validates road map notes, because `learn` reads position from them.

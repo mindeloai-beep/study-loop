@@ -4,6 +4,7 @@ This file records the commands that load study-loop, refresh it after an edit, a
 
 Placeholders used in this file:
 
+- `EXPORT`: a folder that holds the skill text, made with `git archive` or the same as `REPO`.
 - `REPO`: the absolute path of this repository.
 - `SCRATCH`: an empty folder outside the repository, used as the working directory for driven sessions.
 - `SESSION_ID`: the session ID that a Claude Code run returns.
@@ -14,10 +15,10 @@ Placeholders used in this file:
 Run the tests from `REPO`:
 
 ```bash
-node --test
+node --test tests/*.test.mjs
 ```
 
-On Node 24, `node --test tests/` fails with a module-not-found error because the runner treats `tests/` as a file. Run `node --test` with no path instead.
+The form `node --test tests/` fails on this setup, so pass the test files by glob.
 
 ## Claude Code
 
@@ -135,3 +136,82 @@ Codex 0.163.0, run on 2026-10-25 in fresh scratch folders:
 | Learn session | All nine Task 4 criteria passed with the same persona, including the small tangent (answered, no idea note) and the big tangent (one sentence and a "Next to learn" row). |
 | Practice, due ideas, stuck learner | Problems covered due ideas only. Two hints, then a choice between another hint and the answer, then the answer after "show me the answer". |
 | Practice, hands-on | The agent found the fix commit, loaded the earlier migrations in order, showed another user's row, and reported a live hole as a finding. The container was gone afterwards. |
+
+### Codex by file path
+
+Codex can run road map mode without `codex plugin add`, because the prompt names the skill file. Run the command with `SCRATCH` holding only `.study-loop/settings.json`, set to `{"notes_dir": "./notes", "practice_repos": []}`:
+
+```bash
+codex --search exec --skip-git-repo-check -C "SCRATCH" --sandbox workspace-write "Read EXPORT/skills/learn/SKILL.md and follow it for this request: roadmap: read a query plan and fix a slow query. Treat the topic probe as finished: I missed every question. I accept the road map you propose, so save it." < /dev/null
+```
+
+Placeholders are defined at the top of this file. The run was done once, on 2026-11-02. It saved a road map note with 8 rows, 3 researched topics, and 4 topics that read "Researched when you reach this topic." Its three resources were pages, each with `Link: opened`, `Read from: page`, `Date: unknown`, and `time unknown`. `tests/check-notes.mjs` exited 0 on the note.
+
+The run chose no video, so the video rules (`not opened`, `time unknown`, `Date: unknown`, `Read from: unverified`) rest on the results table below. The log shows Codex's built-in search as "web search" lines and no result lists, so it cannot confirm that each URL first came from a search result. This run verifies behaviour when the skill is read by path, not plugin loading. Plugin loading in Codex stays open for road maps.
+
+### Codex 0.165.0 results
+
+Codex 0.165.0 under `--sandbox workspace-write`, single runs on 2026-10-30 in empty scratch folders, compared with Claude Code:
+
+| Check | Codex, plain | Codex, `--search` | Claude Code |
+|---|---|---|---|
+| Live search | Returned a result with `web__run` | Returned a result with `web__run` | A `haiku` agent got 10 results, limited to youtube.com |
+| Real docs page | Returned the page | Returned the page | `WebFetch` read the page from a `haiku` agent |
+| Made-up docs page | `Cache miss` | `Cache miss` | 404 |
+| Real video, oEmbed | `Cache miss` | `Cache miss` | Returned the title and author |
+| Made-up video, oEmbed | `Cache miss` | `Cache miss` | 400 |
+| Real video page | `Cache miss` | `Cache miss` | `WebFetch` returned the title only. `curl` returned length, publish date, and chapters |
+| `curl.exe` to oEmbed | `HTTP=000` | `HTTP=000` | 200 for a real ID, 400 for a made-up ID |
+| Starting an agent | `pong` | `pong` | Worked |
+
+These gaps remain:
+
+- A caption download through `curl` returned 0 bytes, so transcript reading has no working route. Most videos get chapter-based summaries in Claude Code, and the unverified label in Codex.
+- The plain Codex run had search with no `web_search` key in its config. Search there is probably on by default. No other login was tested.
+- In this table, the `haiku` agent ran from a normal session, not from a driven plugin run.
+- Choosing a model in Codex, and web search from inside a Codex agent, were not tested.
+- Connector tools seen in Codex, such as Exa and Firecrawl, come from one machine's setup. The skill must not depend on them.
+
+## Evals
+
+The cases live in `evals/`, one folder per case. Run one command per case, with a shell timeout of 600000 ms. The command honours only the last `--case`:
+
+```bash
+claude plugin eval "REPO" --no-publish --scaffold --trust-plugin --runs 1 --ablation none --allow-tools "TOOLS" --keep-temp --case CASE
+```
+
+Replace these placeholders:
+
+- `REPO`: the absolute path of this repository, written with a `C:/` prefix on Windows.
+- `CASE`: the name of a folder in `evals/`, for example `learn-roadmap-no-web`.
+- `TOOLS`: the tools the case grants, from the next table.
+
+A check on a tool the case does not grant cannot fail, so pass the flags that fit the case:
+
+| Cases | Flags |
+|---|---|
+| `learn-roadmap-start`, `learn-roadmap-action`, `learn-plan-overflow`, `learn-small-goal-no-offer` | `--allow-tools "Write,Edit,Agent,WebSearch,WebFetch"` |
+| `learn-resource-offer`, `learn-resource-prediction` | `--allow-tools "Write,Edit,WebFetch"` |
+| `learn-roadmap-build-save` | `--allow-tools "Write,Edit,WebSearch,WebFetch" --disallow-tools Agent` |
+| `learn-roadmap-no-web` | `--allow-tools "Write,Edit" --disallow-tools Agent WebSearch WebFetch Bash` |
+| Every other case | `--allow-tools "Write,Edit"` |
+
+Results land in `evals/results/RUN/aggregate-result.json`, which Git ignores. Map a run folder to its case by reading `cases[0]`. Each grader is at `cases[0].arms.with[*].graders[*]`, with the judge votes in `explanation` and the evidence in `evidence`. Judges return votes only, with no reasons.
+
+To prove that a guard can fail, extract the repository into a scratch folder with `git archive HEAD | tar -x -C SCRATCH`, remove the rule from `skills/` so that no sentence states it, and run the case against `SCRATCH` in place of `REPO`.
+
+## Driven session for road map mode
+
+A driven session proves the research path, which no eval covers. Run it in a scratch folder under the system temp folder, never in your own notes folder. Follow these steps:
+
+1. Write `SCRATCH/.study-loop/settings.json` as `{"notes_dir": "./notes", "practice_repos": []}`.
+2. Pipe each message on standard input from `SCRATCH`. Set `MSYS_NO_PATHCONV=1` in Git Bash. Allow `Agent WebSearch WebFetch` so the research agents can run:
+
+   ```bash
+   printf '%s' "MESSAGE" | MSYS_NO_PATHCONV=1 claude -p --plugin-dir "REPO" --output-format json --allowedTools "Read Write Edit Glob Grep Skill Agent WebSearch WebFetch Bash(curl:*)" --resume SESSION_ID
+   ```
+
+   Omit `--resume SESSION_ID` on the first turn and on any run that starts a new session.
+3. Build a road map, teach two steps, and give an answer that shows a blocking gap. Start a new run with `/study-loop:learn` to confirm the road map resumes. Rate the list and drop the road map in further runs.
+4. Read the tool calls in the session transcript under `~/.claude/projects/`, in the folder named after `SCRATCH`. Subagent transcripts sit beside it.
+5. Run `node tests/check-notes.mjs "NOTES_PATH"` on the notes, where `NOTES_PATH` starts with `C:/`. A Git Bash `/c/` path returns "notes folder not found". Expect exit 0, and exit 1 after you break one status value.
