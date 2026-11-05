@@ -1,0 +1,23 @@
+# Copies the fixture notes. The first road map row is in progress, and the newest session note
+# gets two "Not reached" steps, so the plan was accepted in an earlier session.
+# Only "Column privileges are checked per named column" is overdue for practice: the other
+# taught idea gets a later practice date, so exactly one practice reminder applies.
+set -e
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+src="$here/../../tests/fixtures/notes/My Vault (Test's)/Learning"
+if [ ! -d "$src" ]; then
+  echo "fixture notes not found: $src" >&2
+  exit 1
+fi
+mkdir -p .study-loop
+cp -R "$src" notes
+printf '%s\n' '{"notes_dir": "./notes", "practice_repos": []}' > .study-loop/settings.json
+note="notes/postgres-grants/sessions/2026-10-25 postgres-grants.md"
+awk '{print} /^2\. Read what auth.uid/{print ""; print "Not reached:"; print "3. Spot a missing column grant in a migration."; print "4. A table-level REVOKE of a privilege also removes that privilege'\''s column grants."}' "$note" > "$note.tmp"
+mv "$note.tmp" "$note"
+grep -q '^Not reached:$' "$note"
+idea="notes/postgres-grants/ideas/What does auth.uid() return-.md"
+sed -e 's/^next_practice: .*/next_practice: 2030-01-01/' -e 's/^interval_days: .*/interval_days: 4/' "$idea" > "$idea.tmp"
+mv "$idea.tmp" "$idea"
+grep -q '^next_practice: 2030-01-01$' "$idea"
+grep -q '^next_practice: 2026-10-26$' "notes/postgres-grants/ideas/Column privileges are checked per named column.md"
