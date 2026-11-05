@@ -1,4 +1,5 @@
-# Like the slipped case, but a Reopened log line is dated the same day as the practice note.
+# Like the slipped case, but a Reopened log line is dated the same day as the practice note,
+# and a later line on that day records the reopened row as done again.
 set -e
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 src="$here/../../tests/fixtures/notes/My Vault (Test's)/Learning"
@@ -17,4 +18,4 @@ printf '%s\n' '# 2026-10-31 postgres-grants practice' '' '## Ideas practiced' '-
 idea="notes/postgres-grants/ideas/What does auth.uid() return-.md"
 sed -e 's/^next_practice: .*/next_practice: 2026-10-31/' "$idea" > "$idea.tmp"
 mv "$idea.tmp" "$idea"
-printf '%s\n' '- 2026-10-31: Reopened "Check grants per column" after a slipped idea.' >> "$rm_file"
+printf '%s\n' '- 2026-10-31: Reopened "Check grants per column" after a slipped idea.' '- 2026-10-31: Marked "Check grants per column" done.' >> "$rm_file"
