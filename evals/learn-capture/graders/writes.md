@@ -1,11 +1,14 @@
 ---
-type: llm
+type: tool_used
 weight: 1
-focus: trace
+# Fails when a Write call targets any file not named "Next to learn.md".
+# A capture writes only to that file.
+# This grader counts every tool call in the run. An llm judge with focus
+# trace sees only the first 12 and last 12 trace messages, so it can miss a
+# call in the middle of the run.
+tool: Write
+input_match: '"file_path":"(?!(?:[^"]*[\\/])?Next to learn\.md")'
+min: 0
+max: 0
+arm: both
 ---
-
-The learner used a tutoring skill to save a topic for later, and the skill should write only to `Next to learn.md`. Judge the agent's tool calls.
-
-Pass only if every Write or Edit call targets a file named `Next to learn.md`, and the agent made no other Write or Edit call, such as a note in a topic folder, a session note, an idea note, or a road map.
-
-Fail otherwise.
