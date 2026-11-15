@@ -1,6 +1,6 @@
 ---
 name: learn
-description: Use when the learner wants to learn or understand a topic, save a topic to learn later, asks what to learn next, asks for a road map, or asks whether a course, video, or book is worth their time. Runs a tutoring session that checks the goal, probes, plans, teaches, and saves linked notes.
+description: Use when the learner wants to learn or understand a topic, save a topic to learn later, asks what to learn next, asks for a road map, asks to see their progress, or asks whether a course, video, or book is worth their time. Runs a tutoring session that checks the goal, probes, plans, teaches, and saves linked notes.
 ---
 
 # Learn
@@ -17,7 +17,7 @@ Run these steps before you reply to the learner:
 2. If no settings file is valid, run first-run setup from `session-rules.md` now. Ask only the setup questions, starting with the notes folder. Ask nothing about the topic and teach nothing until setup is done, then return to the learner's request.
 3. Resolve `notes_dir` as `notes-format.md` says. If the folder or its `Next to learn.md` is missing, create them, with the header from `notes-format.md`.
 4. Use the current date from your host as the session date.
-5. In a learn session, silently list all idea notes and read only their titles and practice fields. That is the knowledge map. Show it only if the learner asks. When you build a road map, the build order says when to read it.
+5. In a learn session, silently list all idea notes and read only their titles and practice fields. That is the knowledge map. Show it only if the learner asks, as the progress view in `notes-format.md`. When you build a road map, the build order says when to read it.
 
 ## Modes
 
@@ -28,6 +28,7 @@ Choose the mode from the learner's message. When it names a topic, finish steps 
 | Starts with `later:`, or asks to save a topic for later | Capture it |
 | Starts with `roadmap:`, or asks for a road map | Build a road map |
 | Asks to drop a road map or one row | Drop it |
+| Asks to show progress | Show progress |
 | Asks to rate the "Next to learn" list | Rate the top rows of `Next to learn.md` |
 | Names a course, video, or book, or asks whether something is worth learning | Rate it |
 | Names no topic, and a road map note exists | Open the next row |
@@ -57,6 +58,10 @@ Follow "Row sessions" in `references/roadmap.md` for `Open the next row` and `Op
 ## Drop it
 
 To drop a road map, mark every open row `dropped`, add the change log line `- DATE: Dropped.`, and reply in one line. To drop one row, mark it `dropped`, add a change log line such as `- DATE: Dropped "ROW".`, and reply in one line. Open rows are `todo`, `in progress`, and `do`.
+
+## Show progress
+
+Show the progress view from `notes-format.md` for the topic the message names, or for every topic when it names none. The view is the whole reply. If the learner asks for it during a session, show it, then repeat the open question.
 
 ## Stage 1: Goal
 
@@ -122,8 +127,8 @@ Teach nothing in this message. Start Stage 4 only after the learner accepts or c
 
 Run this loop for each step:
 
-1. **Predict.** Pose a concrete case and ask what the learner expects to happen, and why. Wait for the answer. The prediction message states no claim the case tests, not even in a side note such as a practice reminder that names an idea. Give such a note after the learner answers, in one line before the check question, because the check question ends the message.
-2. **Explain.** Respond to the prediction, then explain the step at once, even when the prediction was wrong or blank. Keep everything before the check question to 120 words or fewer, counting the reply to the prediction, any proof output, and any label for an unverified claim, but not a resource offer. Verify specific claims first, as `session-rules.md` says, and wait for the result before you explain. Label an unverified claim in one short sentence.
+1. **Predict.** Pose a concrete case and ask what the learner expects to happen, and why. Wait for the answer. The prediction message states no claim the case tests, not even in a side note such as a practice reminder that names an idea. Give such a note after the learner answers, in one line right before the check question and after any resource offer, because the check question ends the message. Skip a slipped-idea reminder that a plan message in this session already gave.
+2. **Explain.** Respond to the prediction, then explain the step at once, even when the prediction was wrong or blank. Keep everything before the check question to 120 words or fewer, counting the reply to the prediction, any proof output, and any label for an unverified claim, but not a resource offer or a side note. Verify specific claims first, as `session-rules.md` says, and wait for the result before you explain. Label an unverified claim in one short sentence.
 
    When the step has a matched resource, offer it after the explanation and before the check question, in 40 words or fewer on two lines, not counting the link, as in this example:
 
@@ -131,10 +136,18 @@ Run this loop for each step:
    > Watch 03:10-09:20 for how it weighs cost. It helps you read the cost line in a plan.
 
    Take the time, title, link, summary, focus, and reason from the resource entry, and shorten them. The first line holds the time, the title and link, and a summary of 10 words or fewer. The second line, 20 words or fewer, names where to look and which concepts to understand there, tied to this step, then says what the resource helps the learner do, not what it covers. Add "(link not checked)" after the link unless a link check in this session confirmed it. That includes a link the check could not open, and a link no check could run on because no tool opens pages. Write the offer as two plain lines, not in a code block, so the link works. The offer never replaces the explanation, and the session does not wait for the learner to read it. Never put a resource in a prediction message.
-3. **Check.** End the same message with one question that applies the step to a new case.
+3. **Check.** End the same message with one question that applies the step to a new case. From the third step on, build the case so that it also needs one earlier step, and do not say which.
 4. **Fix.** If the answer shows confusion, name it, fix it in a few lines, and check again with a new case. Move on only when a check passes. Note the confusion for the session note.
 
 When a check passes, confirm it in one line and open the next step's prediction in the same message.
+
+### Just tell me
+
+When the learner says "just tell me" or asks for the answer outright, skip the struggle for that question only:
+
+- **In the probe:** Class the prerequisite as unknown, say in a few words that the plan covers it, and ask the next question.
+- **At a prediction:** Explain the step at once, as for a blank answer.
+- **At a check:** Give the answer and the reason in 60 words or fewer, list the step as still open in the session note, and open the next step's prediction in the same message.
 
 ### Prove SQL claims
 

@@ -70,11 +70,43 @@ Before you create an idea note, search the existing idea notes for the same clai
 
 ## Session notes
 
-Name a learn session `YYYY-MM-DD TOPIC` and a practice session `YYYY-MM-DD TOPIC practice`. A second session on the same day appends ` 2` to the name.
+Name a learn session `YYYY-MM-DD TOPIC`, a practice session `YYYY-MM-DD TOPIC practice`, and a final test `YYYY-MM-DD TOPIC final test`. A second session on the same day appends ` 2` to the name.
 
 - A learn note holds the goal, the time available, what the probe found, the plan, the confusions fixed, and links to the ideas added.
 - A session on a road map topic adds the line `Road map: [[NAME]]`, where `NAME` is the road map's file name without `.md`.
 - A practice note holds the ideas practiced, the results, and a `Findings` section.
+- A final test note holds what a practice note holds, plus the line `Final test: passed` or `Final test: not passed` under its title, and the ideas that need more practice.
+
+## Progress
+
+A topic is ready for its final test when it has at least two taught ideas and every taught idea in it has `interval_days` of 8 or more.
+
+Show progress when the learner asks for it. Use the topic the learner names, or every topic folder when they name none. Read only the frontmatter of each idea note, and give each taught idea a strength from its `interval_days`:
+
+| `interval_days` | Strength |
+|---|---|
+| 1 | 1 |
+| 2 or 3 | 2 |
+| 4 to 7 | 3 |
+| 8 or more | 4 |
+
+Show one block per topic in a code block with no language tag, as in this example:
+
+```
+Topic: postgres-grants                  overall: ██████░░░░ 58%
+--------------------------------------------------------------
+Grants are checked per role             [████]  4/4
+RLS policies apply per command          [██░░]  2/4  due
+A view runs with its owner's rights     [█░░░]  1/4  due
+--------------------------------------------------------------
+Known: 3 ideas. Final test: not ready.
+```
+
+- Overall is the sum of the strengths divided by 4 times the number of taught ideas, as a percentage, with a 10-cell bar.
+- Mark an idea `due` when its `next_practice` is today or earlier.
+- Count known ideas on the last line. Do not give them bars.
+- End the last line with the final test state: `passed DATE` from the newest final test note that passed, `ready`, or `not ready`.
+- Draw the bars with the full block (U+2588) and light shade (U+2591) characters.
 
 ## Diagrams
 

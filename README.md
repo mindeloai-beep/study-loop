@@ -68,6 +68,18 @@ Ask for these actions in a normal message:
 
 Replace `ROW` with the row's topic.
 
+### Progress and final tests
+
+Ask for these in a normal message, in either skill:
+
+- `show progress` or `show progress for TOPIC`: shows a bar from 1 to 4 for each idea you were taught, and a total for the topic. An idea grows stronger each time you recall it cleanly in practice, and drops back to 1 when you struggle.
+- `final test TOPIC`, with `practice`: tests every idea in the topic, with problems that combine ideas and one last problem that needs most of them. A topic is ready when every idea has held for 8 days or more. `practice` tells you when a topic is ready.
+- `just tell me`: in `learn`, gives you the answer to the current question and moves on. In `practice`, it shows the answer, and the idea counts as a struggle.
+
+Replace `TOPIC` with the topic folder's name, for example `postgres-grants`.
+
+From the third step of a `learn` session, each check question also needs an earlier step, so you recall it without warning.
+
 ### Resources in a road map
 
 A road map can hold up to three resources for a topic, such as a page or a video. Each resource has a summary, a focus note that says where to look and which concepts to find, the reason you need it, what the skill read it from, its date, and a link status. The skill offers a resource only after it explains a step, never in place of your prediction.
@@ -84,7 +96,7 @@ A row session researches the row when its accepted plan has teach steps and the 
 
 The session offers a resource in about two lines. When the skill could not open the link, the offer ends with "(link not checked)".
 
-Codex cannot confirm videos. Its page checks return `Cache miss`, so a video is saved as `not opened`, with `time unknown`, `Date: unknown`, and `Read from: unverified`. Claude Code reads length, date, and chapters from the video page, so most videos get chapter-based summaries.
+Video handling is not yet verified in either tool, because no test session chose a video. In the Codex test run, page checks returned `Cache miss`. The skill saves a video it cannot open as `not opened`, with `time unknown`, `Date: unknown`, and `Read from: unverified`. In Claude Code, the skill reads length, date, and chapters from the video page.
 
 **Note:** The Codex test run read the `learn` skill by file path. Loading the plugin in Codex is not yet verified for road maps.
 
@@ -168,6 +180,8 @@ In Claude Code, you pick from the picker, then type your thinking as the next me
 ## Credits
 
 The method comes from Eero Alvar's video [Agent Harness for Learning Things](https://www.youtube.com/watch?v=nfTDljFG2g0). study-loop contains no LearnHarness code or prompts. It is a separate, clean-room implementation of the ideas the video describes.
+
+The progress view, the final test, checks that reach back to earlier steps, the "just tell me" command, and the marking rules follow ideas from Jane Street's [socratic-tutor skill](https://github.com/janestreet/agent_skills) (MIT). study-loop copies none of its text.
 
 ## Licence
 

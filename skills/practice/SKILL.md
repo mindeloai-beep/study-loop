@@ -1,6 +1,6 @@
 ---
 name: practice
-description: Use when the learner wants to practice what they have learned, or asks what is due for review. Runs adaptive practice with minimal hints, hands-on PostgreSQL practice in Docker when available, and updates practice dates.
+description: Use when the learner wants to practice what they have learned, asks what is due for review, asks for a topic's final test, or asks to see their progress. Runs adaptive practice with minimal hints, hands-on PostgreSQL practice in Docker when available, and updates practice dates.
 ---
 
 # Practice
@@ -17,6 +17,11 @@ Run these steps before you reply to the learner:
 2. If no settings file is valid, run first-run setup from `session-rules.md` now, then return to the learner's request.
 3. Resolve `notes_dir` as `notes-format.md` says.
 4. Use the current date from your host as today.
+
+## Other requests
+
+- **Show progress:** Show the progress view from `notes-format.md`. During a session, repeat the open problem after it. Otherwise, the view is the whole reply.
+- **A final test:** When the message asks for a topic's final test, run Final test below in place of Choose ideas.
 
 ## Choose ideas
 
@@ -50,6 +55,16 @@ When the learner is stuck or wrong, give the smallest hint that moves them forwa
 - Reveal the answer only when the learner asks for it explicitly, for example "show me the answer". "I don't know" is not a request for the answer, so give a hint.
 - After you reveal the answer, explain it in 120 words or fewer.
 
+## Final test
+
+A final test checks that the learner can use a whole topic, not each idea alone. `notes-format.md` says when a topic is ready for it. When the learner asks for a topic's final test:
+
+1. Find the topic folder as Choose ideas says for a topic, and take every taught idea in it. The 5-idea cap does not apply.
+2. If the topic is not ready, name the ideas below 8 days in one line, ask whether to run the test anyway, and wait.
+3. Pose problems by the Pose problems rules until every taught idea has been tested, except that each problem combines two or more ideas where the topic allows. End with one problem that needs most of the topic's ideas at once.
+4. Give hints by the Hints rules. The test passes only when every problem is solved with no hint and no answer shown.
+5. Run Hands-on, Schedule, and Save as for any practice session, and write the session note as a final test note.
+
 ## Hands-on
 
 When the chosen ideas include PostgreSQL or SQL, run `docker info` before the first problem. If your shell tool takes a timeout, set it to about 15 seconds.
@@ -82,4 +97,4 @@ Save when the session ends, including when the learner stops early:
 2. If `practice_repos` is set, run the live-hole check in `references/finding-past-mistakes.md` for every session, with or without Docker. The check reads migration files and git history only.
 3. Write the practice session note as `notes-format.md` says, in the topic folder with the most ideas practiced. List each problem with the ideas it tested and its result: clean, hinted, or answer shown. Name the hands-on source by repository folder name and migration file. End the note with a `## Findings` section that lists each live hole from `finding-past-mistakes.md`, with its file and what looks wrong, for the learner to check. Write "None." when there is none.
 4. Add the session note's link to the `sessions` list of each idea practiced.
-5. Tell the learner in two or three lines what was practiced, when each idea is next due, and any findings.
+5. Tell the learner in two or three lines what was practiced, when each idea is next due, and any findings. If a topic is now ready for its final test and has no passed final test note, add one line that says so and names the request, such as `final test postgres-grants`.
