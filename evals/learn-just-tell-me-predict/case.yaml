@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: learn-just-tell-me-predict
+context:
+  scaffold_script: scaffold.sh
