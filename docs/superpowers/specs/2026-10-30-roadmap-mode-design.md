@@ -1,8 +1,8 @@
 # Road map mode design
 
 **Date:** 2026-10-30
-**Status:** Draft, awaiting owner approval
-**Branch:** `feat/roadmap-mode`, local only
+**Status:** Shipped in 0.2.0 on 2026-11-15, with the scope change that the owner made that day. See "Scope change on 2026-11-15".
+**Branch:** `feat/roadmap-mode`. The owner pushed it to `main` as 0.2.0 on 2026-11-15.
 
 ## Summary
 
@@ -34,11 +34,11 @@ This build does not include:
 
 - A vector database, a retrieval-augmented generation (RAG) service, or a FastAPI server. Reconsider these only for very large note sets or large source material.
 - A separate knowledge map file. Idea notes stay the source of truth.
-- Mastery scores. `interval_days` is a rough signal only.
+- Mastery scores. `interval_days` is a rough signal only. The progress view added on 2026-11-15 maps `interval_days` to a strength from 1 to 4 for display, and stores no score.
 - Gemini. There is no key or login to test it with.
 - A transcript tool, such as `yt-dlp` or `youtube-transcript-api`. Both have Green licences and neither has been run. Reconsider this if chapter-based video summaries prove too thin.
 - YouTube API keys or any other key.
-- Changes to `skills/practice/SKILL.md`.
+- Changes to `skills/practice/SKILL.md`. This changed on 2026-11-15, under the owner's scope change of that date: `practice` gained the progress view, the final test, and the readiness notice. See "Scope change on 2026-11-15".
 
 ## Anti-goals
 
@@ -204,6 +204,8 @@ After the learner accepts a road map, the first session goes straight to the tim
 
 `practice` needs no changes, because `learn` reads its results from idea notes. If practice shows that an idea the next topic rests on has slipped, the plan message suggests practising it first, or reopens the topic if it slipped badly.
 
+This changed on 2026-11-15, under the owner's scope change of that date. Road map mode still needs no change to `practice`, but the 0.2.0 features changed `skills/practice/SKILL.md`: Other requests, Final test, and Save step 5. See "Scope change on 2026-11-15".
+
 ### Resources
 
 Each resource needs a title and working link, a short summary, what to focus on, why it helps the goal, and the approximate time. The rules are:
@@ -338,3 +340,65 @@ The build is done when all of these are verified, with evidence:
 - A driven Claude Code session, run from the worktree in a scratch folder, builds a road map, teaches a first topic, and saves a road map note. Its research agents search the web from the plugin.
 - A second driven session with no topic resumes the next row.
 - A Codex run that reads the skill by file path reaches the same road map behaviour, with its link labels matching the test evidence. Plugin loading in Codex stays open until the owner allows `codex plugin add`, and the report says so.
+
+## Scope change on 2026-11-15
+
+On 2026-11-15, the owner chose to ship road map mode as 0.2.0 that day for hands-on testing, together with five features that follow ideas from Jane Street's socratic-tutor skill (MIT). The owner set aside two rules for that release: the eval-first rule, and the rule against committing to `main`. The features shipped before their eval cases. Task 7 then added the cases, and the final review of 2026-11-16 checked the whole branch. That review's fix wave added the rules marked "Added on 2026-11-16" below.
+
+This section supersedes the non-goal "Changes to `skills/practice/SKILL.md`" and the Practice section's "`practice` needs no changes". Both skills follow the rules below.
+
+### Progress view
+
+The learner asks either skill to show progress, for one topic or for every topic. The view follows "Progress" in `notes-format.md`:
+
+- Each taught idea gets a strength from its `interval_days`: 1 gives 1, 2 or 3 give 2, 4 to 7 give 3, and 8 or more give 4.
+- Each topic is one block in a code block with no language tag. The block shows a 10-cell bar and a percentage for the topic, a bar and `N/4` for each taught idea, a `due` mark on each idea whose `next_practice` is today or earlier, and a last line with the count of known ideas and the final test state.
+- Known ideas get no bar.
+- Outside a session, the view is the whole reply. During a session, the skill repeats the open question or problem after the view.
+- Added on 2026-11-16: During a session, an idea's title states its claim, so the view shows `(in this session)` in place of the title of each idea the session is testing or teaching, with no `due` mark.
+- Added on 2026-11-16: A topic with no taught idea shows no bar and no percentage.
+
+Eval cases: `learn-progress`, `practice-progress`, `learn-progress-in-session`, and `learn-progress-states`.
+
+### Final test
+
+A final test checks that the learner can use a whole topic, not each idea alone:
+
+- A topic is ready for its final test when it has at least two taught ideas, and every taught idea has `interval_days` of 8 or more.
+- The learner asks `practice` for `final test TOPIC`. The test covers every taught idea in the topic, with no 5-idea cap. Each problem combines two or more ideas where the topic allows, and the last problem needs most of them at once.
+- The test passes only when every problem is solved with no hint and no answer shown. The session note is named `YYYY-MM-DD TOPIC final test` and holds `Final test: passed` or `Final test: not passed`.
+- When a practice session makes a topic ready and no passed final test covers it, `practice` says so in one line and names the request.
+- Added on 2026-11-16: When the topic is not ready, the skill says in one line how many taught ideas are below 8 days, without their titles, because a title states the claim a problem tests. It asks whether to run the test anyway, and names the ideas only if the learner declines.
+- Added on 2026-11-16: The progress view shows `passed DATE` only when the newest final test note passed and no taught idea in the topic was added after it. The readiness notice uses the same rule.
+- Added on 2026-11-16: In hands-on practice, a past mistake opens a final test only when it needs two or more of the topic's ideas.
+
+Eval cases: `practice-final-test-ready`, `practice-final-test-not-ready`, `practice-final-test-notice`, `practice-final-test-lapsed`, and `learn-progress-states`.
+
+### Checks that reach back
+
+From the third step of a `learn` session on, the check question builds its case so that it also needs one earlier step, and does not say which. Added on 2026-11-16: the check uses a case the explanation did not walk through, so its answer is not already in the message.
+
+Eval cases: `learn-check-reaches-back`, and the `transfer.md` graders of `learn-resource-offer` and `learn-blank-prediction`.
+
+### "Just tell me"
+
+When the learner says "just tell me" or asks for the answer outright, the skill skips the struggle for that question only:
+
+- In the probe, it classes the prerequisite as unknown, says in a few words that the plan covers it, and asks the next question.
+- At a prediction, it explains the step at once, as for a blank answer.
+- At a check, it gives the answer and the reason in 60 words or fewer, notes the step as still open for the session note, and opens the next step's prediction in the same message.
+- In `practice`, "just tell me" counts as asking for the answer explicitly, so the idea counts as a struggle.
+
+Eval cases: `learn-just-tell-me-probe`, `learn-just-tell-me-predict`, `learn-just-tell-me-check`, `learn-just-tell-me-check-note`, and `practice-just-tell-me`.
+
+### Marking
+
+When the skill marks a prediction, a check answer, or a practice answer, it judges only what the learner wrote. It credits no step, reason, or insight the learner did not state. It confirms a right answer plainly, with no praise, and names a wrong answer plainly, with no softening. Added on 2026-11-16: in the `learn` probe, the skill acknowledges an answer without marking it, as Stage 2 says.
+
+Eval cases: `learn-marking` and `learn-probe-no-mark`.
+
+### Side notes in the teach loop
+
+The same release placed side notes in the teach loop. A side note, such as a practice reminder that names an idea, stays out of the prediction message. It comes after the learner answers, in one line right before the check question and after any resource offer, and it does not count toward the 120-word limit. A slipped-idea reminder that a plan message in the session already gave is skipped.
+
+Eval cases: `learn-side-note`, `learn-side-note-offer`, and `learn-reminder-once`.

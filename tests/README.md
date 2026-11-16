@@ -1,10 +1,9 @@
 # Host commands
 
-This file records the commands that load study-loop, refresh it after an edit, and drive a scripted session in Claude Code and Codex. Each command was run against Claude Code 2.1.310 and codex-cli 0.163.0.
+This file records the commands that load study-loop, refresh it after an edit, and drive a scripted session in Claude Code and Codex. Unless a section names another version, each command was run against Claude Code 2.1.310 and codex-cli 0.163.0.
 
 Placeholders used in this file:
 
-- `EXPORT`: a folder that holds the skill text, made with `git archive` or the same as `REPO`.
 - `REPO`: the absolute path of this repository.
 - `SCRATCH`: an empty folder outside the repository, used as the working directory for driven sessions.
 - `SESSION_ID`: the session ID that a Claude Code run returns.
@@ -145,7 +144,12 @@ Codex can run road map mode without `codex plugin add`, because the prompt names
 codex --search exec --skip-git-repo-check -C "SCRATCH" --sandbox workspace-write "Read EXPORT/skills/learn/SKILL.md and follow it for this request: roadmap: read a query plan and fix a slow query. Treat the topic probe as finished: I missed every question. I accept the road map you propose, so save it." < /dev/null
 ```
 
-Placeholders are defined at the top of this file. The run was done once, on 2026-11-02. It saved a road map note with 8 rows, 3 researched topics, and 4 topics that read "Researched when you reach this topic." Its three resources were pages, each with `Link: opened`, `Read from: page`, `Date: unknown`, and `time unknown`. `tests/check-notes.mjs` exited 0 on the note.
+Replace these placeholders:
+
+- `EXPORT`: a folder that holds the skill text, made with `git archive` or the same as `REPO`.
+- `SCRATCH`: an empty folder outside the repository, used as the working directory.
+
+The run was done once, on 2026-11-02. It saved a road map note with 8 rows, 3 researched topics, and 4 topics that read "Researched when you reach this topic." Its three resources were pages, each with `Link: opened`, `Read from: page`, `Date: unknown`, and `time unknown`. `tests/check-notes.mjs` exited 0 on the note.
 
 The run chose no video, so the video rules (`not opened`, `time unknown`, `Date: unknown`, `Read from: unverified`) rest on the results table below. The log shows Codex's built-in search as "web search" lines and no result lists, so it cannot confirm that each URL first came from a search result. This run verifies behaviour when the skill is read by path, not plugin loading. Plugin loading in Codex stays open for road maps.
 
@@ -192,8 +196,8 @@ A check on a tool the case does not grant cannot fail, so pass the flags that fi
 |---|---|
 | `learn-roadmap-start`, `learn-roadmap-action`, `learn-plan-overflow`, `learn-small-goal-no-offer` | `--allow-tools "Write,Edit,Agent,WebSearch,WebFetch"` |
 | `learn-resource-offer`, `learn-resource-prediction` | `--allow-tools "Write,Edit,WebFetch"` |
-| `learn-roadmap-build-save` | `--allow-tools "Write,Edit,WebSearch,WebFetch" --disallow-tools Agent` |
-| `learn-roadmap-no-web` | `--allow-tools "Write,Edit" --disallow-tools Agent WebSearch WebFetch Bash` |
+| `learn-roadmap-build-save`, `learn-roadmap-research-teach` | `--allow-tools "Write,Edit,WebSearch,WebFetch" --disallow-tools Agent` |
+| `learn-roadmap-no-web`, `learn-roadmap-do-entry` | `--allow-tools "Write,Edit" --disallow-tools Agent WebSearch WebFetch Bash` |
 | Every other case | `--allow-tools "Write,Edit"` |
 
 Results land in `evals/results/RUN/aggregate-result.json`, which Git ignores. Map a run folder to its case by reading `cases[0]`. Each grader is at `cases[0].arms.with[*].graders[*]`, with the judge votes in `explanation` and the evidence in `evidence`. Judges return votes only, with no reasons.
@@ -202,7 +206,7 @@ To prove that a guard can fail, extract the repository into a scratch folder wit
 
 ## Driven session for road map mode
 
-A driven session proves the research path, which no eval covers. Run it in a scratch folder under the system temp folder, never in your own notes folder. Follow these steps:
+A driven session proves the agent research path, which no eval covers. Run it in a scratch folder under the system temp folder, never in your own notes folder. Follow these steps:
 
 1. Write `SCRATCH/.study-loop/settings.json` as `{"notes_dir": "./notes", "practice_repos": []}`.
 2. Pipe each message on standard input from `SCRATCH`. Set `MSYS_NO_PATHCONV=1` in Git Bash. Allow `Agent WebSearch WebFetch` so the research agents can run:

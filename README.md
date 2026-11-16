@@ -48,7 +48,7 @@ The two skills take an optional topic. Use the form for your tool:
 
 | Skill | Claude Code | Codex | With a topic | Without a topic |
 |---|---|---|---|---|
-| `learn` | `/study-loop:learn [topic]` | `$study-loop:learn [topic]` | Runs a teaching session on the topic | Opens the next row of your road map and asks only for the time. With no road map, suggests the next item from your "Next to learn" note |
+| `learn` | `/study-loop:learn [topic]` | `$study-loop:learn [topic]` | Runs a teaching session on the topic | Opens the next row of your road map and asks only for the time. For an action row, it asks only whether you did the action. With no road map, suggests the next item from your "Next to learn" note |
 | `learn` road map | `/study-loop:learn roadmap: GOAL` | `$study-loop:learn roadmap: GOAL` | Builds a road map of up to 8 ordered topics for a goal that does not fit one session | Not applicable |
 | `practice` | `/study-loop:practice [topic]` | `$study-loop:practice [topic]` | Practices the ideas you saved for the topic | Picks the ideas whose practice date has passed |
 
@@ -73,8 +73,8 @@ Replace `ROW` with the row's topic.
 Ask for these in a normal message, in either skill:
 
 - `show progress` or `show progress for TOPIC`: shows a bar from 1 to 4 for each idea you were taught, and a total for the topic. An idea grows stronger each time you recall it cleanly in practice, and drops back to 1 when you struggle.
-- `final test TOPIC`, with `practice`: tests every idea in the topic, with problems that combine ideas and one last problem that needs most of them. A topic is ready when every idea has held for 8 days or more. `practice` tells you when a topic is ready.
-- `just tell me`: in `learn`, gives you the answer to the current question and moves on. In `practice`, it shows the answer, and the idea counts as a struggle.
+- `final test TOPIC`, with `practice`: tests every idea in the topic, with problems that combine ideas and one last problem that needs most of them. A topic is ready when you were taught at least two of its ideas and every one has held for 8 days or more. `practice` tells you when a topic is ready.
+- `just tell me`: in `learn`, skips the struggle for the current question only. At a prediction, the skill explains the step at once. At a check, it gives the answer and the reason, and the step stays open for practice. During the probe, it gives no answer: it counts that part as unknown, says the plan covers it, and asks the next question. In `practice`, it shows the answer, and the idea counts as a struggle.
 
 Replace `TOPIC` with the topic folder's name, for example `postgres-grants`.
 
@@ -94,9 +94,9 @@ What the skill researches depends on what the host tool offers:
 
 A row session researches the row when its accepted plan has teach steps and the row has no saved resources. A topic that gets no research when the road map is built shows "Researched when you reach this topic."
 
-The session offers a resource in about two lines. When the skill could not open the link, the offer ends with "(link not checked)".
+The session offers a resource in about two lines. When the skill could not open the link, the link is followed by "(link not checked)".
 
-Video handling is not yet verified in either tool, because no test session chose a video. In the Codex test run, page checks returned `Cache miss`. The skill saves a video it cannot open as `not opened`, with `time unknown`, `Date: unknown`, and `Read from: unverified`. In Claude Code, the skill reads length, date, and chapters from the video page.
+Video handling is not yet verified in either tool, because no test session chose a video. In the 2026-10-30 checks, Codex returned `Cache miss` for every video link, real or made up, so the skill saves a video it cannot open as `not opened`, with `time unknown`, `Date: unknown`, and `Read from: unverified`. In Claude Code, the skill text has it read length, date, and chapters from the video page with `curl`, but no test session has run that step.
 
 **Note:** The Codex test run read the `learn` skill by file path. Loading the plugin in Codex is not yet verified for road maps.
 
@@ -181,7 +181,7 @@ In Claude Code, you pick from the picker, then type your thinking as the next me
 
 The method comes from Eero Alvar's video [Agent Harness for Learning Things](https://www.youtube.com/watch?v=nfTDljFG2g0). study-loop contains no LearnHarness code or prompts. It is a separate, clean-room implementation of the ideas the video describes.
 
-The progress view, the final test, checks that reach back to earlier steps, the "just tell me" command, and the marking rules follow ideas from Jane Street's [socratic-tutor skill](https://github.com/janestreet/agent_skills) (MIT). study-loop copies none of its text.
+The progress view, the final test, checks that reach back to earlier steps, the "just tell me" command, and the marking rules follow ideas from Jane Street's [socratic-tutor skill](https://github.com/janestreet/agent_skills) (MIT). The progress view's layout follows its skill map. No rule text was copied.
 
 ## Licence
 
