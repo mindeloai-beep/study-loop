@@ -177,7 +177,8 @@ test('frontmatter: trailing whitespace on the --- lines is accepted', () => {
 });
 
 test('session filename pattern', () => {
-  for (const ok of ['2026-10-25 postgres-grants.md', '2026-10-25 postgres-grants practice.md', '2026-10-25 postgres-grants 2.md'])
+  for (const ok of ['2026-10-25 postgres-grants.md', '2026-10-25 postgres-grants practice.md', '2026-10-25 postgres-grants 2.md',
+    '2026-10-25 postgres-grants final test.md', '2026-10-25 postgres-grants final test 2.md'])
     assert.ok(SESSION_NAME.test(ok), ok);
   for (const bad of ['notes.md', '2026-10-25 postgres-grants.txt', '2026-10-25postgres-grants.md'])
     assert.ok(!SESSION_NAME.test(bad), bad);
@@ -195,8 +196,13 @@ test('scope: a session note makes a folder a topic even when its idea notes are 
 
 const ROADMAP = (r) => path.join(r, 'roadmaps', 'Read a migration and spot a missing grant.md');
 const RM = 'Read a migration';
+// Fails the test when the change leaves the fixture as it was, so a pass always tests a real edit.
 const roadmap = (name, change, pattern) => test(`roadmap: ${name}`, () => {
-  const problems = mutate((r) => edit(ROADMAP(r), change));
+  const problems = mutate((r) => edit(ROADMAP(r), (t) => {
+    const out = change(t);
+    assert.notStrictEqual(out, t, 'the change did not apply to the fixture');
+    return out;
+  }));
   if (pattern) one(problems, RM, pattern);
   else assert.deepStrictEqual(problems, []);
 });
@@ -232,6 +238,23 @@ roadmap('an unescaped pipe in a cell is caught', swap('Assumes a grant', 'Mixes 
 roadmap('Windows line endings', (t) => t.replace(/\n/g, '\r\n'));
 roadmap('URL with parentheses', swap('https://www.postgresql.org/docs/17/ddl-priv.html', 'https://example.com/Foo_(bar)'));
 roadmap('broken wiki link', (t) => `${t}\n[[Nothing here]]\n`, /Nothing here/);
+roadmap('separator row is required', swap('|---|---|---|---|\n', ''), /separator/);
+roadmap('missing Topics section', swap('## Topics\n', '## Topic list\n'), /## Topics/);
+roadmap('missing Resources section', swap('## Resources\n', '## Links\n'), /## Resources/);
+roadmap('missing Change log section', swap('## Change log\n', '## History\n'), /## Change log/);
+roadmap('Read from value outside the list', swap('Read from: page', 'Read from: blog'), /Read from must be/);
+roadmap('resource needs a why line', swap(/  - Why: .*\n/, ''), /Why/);
+roadmap('resource needs a read-from line', swap(/  - Read from: .*\n/, ''), /Read from line/);
+roadmap('resource needs a date line', swap(/  - Date: .*\n/, ''), /Date line/);
+roadmap('resource needs a link line', swap(/  - Link: .*\n/, ''), /Link line/);
+roadmap('link date must be real', swap('Link: opened 2026-10-30', 'Link: opened 2026-02-30'), /Link must be/);
+
+test('roadmap: without a separator row, the first topic row is still checked', () => {
+  const problems = mutate((r) => edit(ROADMAP(r), (t) => t.replace('|---|---|---|---|\n', '').replace('| in progress |', '| started |')));
+  assert.strictEqual(problems.length, 2, problems.join('\n'));
+  assert.ok(problems.some((p) => /separator/.test(p)), problems.join('\n'));
+  assert.ok(problems.some((p) => /status "started"/.test(p)), problems.join('\n'));
+});
 
 test('roadmap: illegal file name', () => {
   const out = mutate((r) => fs.copyFileSync(ROADMAP(r), path.join(r, 'roadmaps', "C++ what's #1.md")));

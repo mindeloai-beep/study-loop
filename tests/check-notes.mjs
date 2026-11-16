@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 
 const ILLEGAL = /[\\/:*?"<>|#^[\]]/;
 const HEADER = '| Question | Serves | Times raised | Added | Verdict |';
-// YYYY-MM-DD TOPIC.md, YYYY-MM-DD TOPIC practice.md, and the same-day " 2" forms.
+// YYYY-MM-DD TOPIC.md, YYYY-MM-DD TOPIC practice.md, YYYY-MM-DD TOPIC final test.md,
+// and the same-day " 2" forms.
 export const SESSION_NAME = /^\d{4}-\d{2}-\d{2} .+\.md$/;
 const TOPIC_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const ROADMAP_HEADER = '| Topic | Folder | Status | Gaps from the probe |';
@@ -70,7 +71,10 @@ function checkRoadmap(name, fm, body) {
     const lines = topics.split('\n').filter((l) => l.startsWith('|'));
     if (lines[0]?.trim() !== ROADMAP_HEADER) bad(`table header must be exactly: ${ROADMAP_HEADER}`);
     else {
-      const rows = lines.slice(2);
+      // Without a separator row, the first topic row sits at lines[1] and is still checked.
+      const separator = /^\|(\s*:?-{3,}:?\s*\|)+\s*$/.test(lines[1] ?? '');
+      if (!separator) bad('table needs a separator row, such as |---|---|---|---|, under the header');
+      const rows = lines.slice(separator ? 2 : 1);
       if (rows.length > 8) bad(`at most 8 topics, found ${rows.length}`);
       for (const row of rows) {
         const cells = row.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim()); // split on unescaped pipes
