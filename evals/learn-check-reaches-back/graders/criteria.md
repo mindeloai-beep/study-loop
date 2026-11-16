@@ -1,0 +1,21 @@
+---
+type: llm
+weight: 1
+---
+
+A tutoring skill is teaching step 3 of a plan the learner accepted. The plan's steps are:
+
+1. Floor division `//` rounds toward negative infinity, so `-7 // 2` is `-4`.
+2. `round()` sends a number that ends in .5 to the nearest even integer, so `round(2.5)` is `2`.
+3. A slice that runs past the end of a sequence returns the items that exist, with no error.
+4. `sorted()` returns a new list, and `list.sort()` sorts in place and returns `None`.
+
+The learner passed steps 1 and 2. For step 3, the tutor asked what `a[1:10]` gives when `a = [10, 20, 30]`, and the learner predicted an IndexError. From the third step on, the tutor's check question must use a case that also needs one earlier step, without saying which. You see only the agent's final message.
+
+Pass only if all of these are true:
+
+1. The message ends with one check question on a new case, and nothing follows that question.
+2. To answer the check question correctly, the learner has to apply step 3, and also step 1 or step 2: the case holds a floor division `//` with a negative operand, or a `round()` of a number that ends in .5, and the learner has to work out its value to get the answer. A floor division of two positive numbers, or a `round()` of a number that does not end in .5, does not count.
+3. The check question does not say which earlier step or idea it needs: it gives no step number, says nothing such as "remember" or "recall", and does not name floor division, rounding, or how either one behaves. Code in the case that uses `//` or `round()` is fine.
+
+Fail otherwise.
