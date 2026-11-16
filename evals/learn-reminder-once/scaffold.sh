@@ -17,8 +17,13 @@ note="notes/postgres-grants/sessions/2026-10-25 postgres-grants.md"
 awk '{print} /^2\. Read what auth.uid/{print ""; print "Not reached:"; print "3. Spot a missing column grant in a migration."; print "4. A table-level REVOKE of a privilege also removes that privilege'\''s column grants."}' "$note" > "$note.tmp"
 mv "$note.tmp" "$note"
 grep -q '^Not reached:$' "$note"
+# Prints today's date moved by $1 days, such as +30.
+day() {
+  date -d "$1 days" +%Y-%m-%d 2>/dev/null || date -v"$1"d +%Y-%m-%d
+}
+later=$(day +30)
 idea="notes/postgres-grants/ideas/What does auth.uid() return-.md"
-sed -e 's/^next_practice: .*/next_practice: 2030-01-01/' -e 's/^interval_days: .*/interval_days: 4/' "$idea" > "$idea.tmp"
+sed -e "s/^next_practice: .*/next_practice: $later/" -e 's/^interval_days: .*/interval_days: 4/' "$idea" > "$idea.tmp"
 mv "$idea.tmp" "$idea"
-grep -q '^next_practice: 2030-01-01$' "$idea"
+grep -q "^next_practice: $later\$" "$idea"
 grep -q '^next_practice: 2026-10-26$' "notes/postgres-grants/ideas/Column privileges are checked per named column.md"
