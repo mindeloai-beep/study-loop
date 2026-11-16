@@ -125,20 +125,18 @@ Apply these rules:
 - **Videos:** Base the summary and timestamps on a transcript or published chapters, and write `Read from: transcript` or `chapters`. Otherwise write `Read from: unverified`, label the summary unverified, and give no timestamps. Take length, publish date, and chapters from the video page with `curl`. Where the shell has no network, length and date are `unknown`, and the video is unverified.
 - **Ranking:** A source that was read ranks above an unverified video. A known date ranks above an unknown date.
 
-Check a video title with oEmbed. Quote the URL, and replace `VIDEO_ID` with the ID from the tool result. A 200 with a title confirms the link, and a 400 rejects it:
+A video ID comes from a web page, so check it before any command uses it. Use an ID only if it matches `^[A-Za-z0-9_-]{11}$`: exactly 11 characters, each a letter, a digit, `-`, or `_`. Treat any other ID as an unknown link result, and run neither command for it.
+
+Check a video title with oEmbed. Replace `VIDEO_ID` with the checked ID, and keep each URL in single quotes. A 200 with a title confirms the link, and a 400 rejects it:
 
 ```bash
-curl -sS -m 20 "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=VIDEO_ID&format=json" -w '\nHTTP=%{http_code}\n'
+curl -sS -m 20 'https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=VIDEO_ID&format=json' -w '\nHTTP=%{http_code}\n'
 ```
 
-Read length, publish date, and chapters from the video page:
+Read length, publish date, and chapters from the video page. This command writes no file:
 
 ```bash
-curl -sS -m 30 -A 'Mozilla/5.0' -H 'Accept-Language: en' "https://www.youtube.com/watch?v=VIDEO_ID" -o "VIDEO_ID.html"
-grep -o '"lengthSeconds":"[0-9]*"' "VIDEO_ID.html" | head -1
-grep -o '"publishDate":"[^"]*"' "VIDEO_ID.html" | head -1
-grep -o '"chapterRenderer":{"title":{"simpleText":"[^"]*"},"timeRangeStartMillis":[0-9]*' "VIDEO_ID.html"
-rm -f "VIDEO_ID.html"
+curl -sS -m 30 -A 'Mozilla/5.0' -H 'Accept-Language: en' 'https://www.youtube.com/watch?v=VIDEO_ID' | grep -o -e '"lengthSeconds":"[0-9]*"' -e '"publishDate":"[^"]*"' -e '"chapterRenderer":{"title":{"simpleText":"[^"]*"},"timeRangeStartMillis":[0-9]*'
 ```
 
-A video with no `chapterRenderer` match has no published chapters.
+Use the first `lengthSeconds` and the first `publishDate` match. A video with no `chapterRenderer` match has no published chapters.
