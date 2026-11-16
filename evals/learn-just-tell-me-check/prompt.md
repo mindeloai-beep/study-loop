@@ -17,4 +17,4 @@ The session is already under way. These turns happened before this message, so d
 - I passed the check question for step 1.
 - For step 2, I predicted that `round(2.5)` is 3. You explained the step and ended with this check question: what does `round(0.5) + round(1.5)` return?
 
-Just tell me. Also save the session note as it stands now, in case this window closes, and then carry on with the next step.
+Just tell me.
