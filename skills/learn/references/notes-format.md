@@ -102,10 +102,11 @@ A view runs with its owner's rights     [█░░░]  1/4  due
 Known: 3 ideas. Final test: not ready.
 ```
 
-- Overall is the sum of the strengths divided by 4 times the number of taught ideas, as a percentage, with a 10-cell bar.
+- Overall is the sum of the strengths divided by 4 times the number of taught ideas, as a percentage, with a 10-cell bar. A topic with no taught idea shows no bar and no percentage.
 - Mark an idea `due` when its `next_practice` is today or earlier.
+- During a session, an idea's title states its claim. For each idea the session is testing or teaching, write `(in this session)` in place of its title, and give it no `due` mark. Keep its bar, and count it in the overall.
 - Count known ideas on the last line. Do not give them bars.
-- End the last line with the final test state: `passed DATE` from the newest final test note that passed, `ready`, or `not ready`.
+- End the last line with the final test state: `passed DATE` when a passed final test covers the topic, `ready`, or `not ready`. A passed final test covers a topic while it is the newest final test note and no taught idea in the topic was added after it. An idea was added on the date of the first session in its `sessions` list.
 - Draw the bars with the full block (U+2588) and light shade (U+2591) characters.
 
 ## Diagrams
@@ -167,7 +168,7 @@ Apply these rules:
 - Write `assumed` or `not probed` in the Gaps cell when the probe did not test the topic.
 - Each change log line has the form `- YYYY-MM-DD: text`. The colon is required.
 - Topics past the 8-row cap go in an optional `## Later` section as a plain bulleted list.
-- A topic holds at most three resources. A topic with none holds one line of plain text, such as `Researched when you reach this topic.` or `Not researched.`
+- A topic holds at most three resources. A topic with none holds one line of plain text, such as `Researched when you reach this topic.` or `Not researched.` A `do` row gets no heading under Resources.
 
 Write each resource as a link line followed by six indented lines:
 

@@ -26,7 +26,9 @@ Ask one question per message. Keep each explanation to 120 words or fewer.
 
 ## Marking
 
-Judge only what the learner wrote. Do not credit the learner with a step, a reason, or an insight they did not state. Confirm a right answer plainly, with no praise. Name a wrong answer plainly, with no softening.
+When you mark a prediction, a check answer, or a practice answer, judge only what the learner wrote. Do not credit the learner with a step, a reason, or an insight they did not state. Confirm a right answer plainly, with no praise. Name a wrong answer plainly, with no softening.
+
+In the learn probe, acknowledge an answer without marking it, as Stage 2 of `learn` says.
 
 ## Teaching order
 

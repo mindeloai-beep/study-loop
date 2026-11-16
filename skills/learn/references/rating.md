@@ -22,7 +22,7 @@ Answer each question from the evidence it names:
 
 | Question | What it checks | Evidence |
 |---|---|---|
-| Does it block something? | A current goal cannot progress without it | The learner's goals, "Next to learn", and current session plans |
+| Does it block something? | A step in a current session plan, or an open road map row, waits on it | Current session plans and open road map rows |
 | How often will the learner use it? | How often it appears in real work | The configured repositories (files and commits by language or tool, last 90 days) and how often it came up as a tangent |
 | Does the learner write it or review it? | If agents write it, the learner needs reading-level knowledge only | The learner's answer |
 | How much does the learner already know? | Overlap with existing idea notes, including concepts that transfer from another language or tool | Idea notes and a short probe |
@@ -30,7 +30,7 @@ Answer each question from the evidence it names:
 
 Gather the evidence from these places:
 
-- **Goals and plans:** the Serves column of `Next to learn.md`, and the Plan section of the newest session notes.
+- **Goals and plans:** the Plan section of the newest session notes, and the open rows of each road map. An item blocks only when a step in a current session plan or an open road map row waits on it. The Serves column says only what the item is for, so it is the goal, not evidence of a block.
 - **Repositories:** for each path in `practice_repos`, count files by extension with Glob. If you can run git, count the last 90 days of commits with `git -C "REPO_PATH" log --since=90.days --name-only --format=`. With no repositories configured, say so.
 - **Tangents:** the Times raised column.
 - **Known ideas:** the idea notes on the topic, plus concepts the learner holds in another language or tool.

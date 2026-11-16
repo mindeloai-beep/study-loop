@@ -20,7 +20,7 @@ Run these steps before you reply to the learner:
 
 ## Other requests
 
-- **Show progress:** Show the progress view from `notes-format.md`. During a session, repeat the open problem after it. Otherwise, the view is the whole reply.
+- **Show progress:** Show the progress view from `notes-format.md`. Outside a session, the view is the whole reply. During a session, hide the titles of the ideas chosen for this session, as `notes-format.md` says, then repeat the open problem.
 - **A final test:** When the message asks for a topic's final test, run Final test below in place of Choose ideas.
 
 ## Choose ideas
@@ -60,10 +60,10 @@ When the learner is stuck or wrong, give the smallest hint that moves them forwa
 A final test checks that the learner can use a whole topic, not each idea alone. `notes-format.md` says when a topic is ready for it. When the learner asks for a topic's final test:
 
 1. Find the topic folder as Choose ideas says for a topic, and take every taught idea in it. The 5-idea cap does not apply.
-2. If the topic is not ready, name the ideas below 8 days in one line, ask whether to run the test anyway, and wait.
+2. If the topic is not ready, say in one line how many of its taught ideas are below 8 days, without their titles, because a title states the claim a problem tests. Ask whether to run the test anyway, and wait. If the learner declines, name those ideas in one line and stop.
 3. Pose problems by the Pose problems rules until every taught idea has been tested, except that each problem combines two or more ideas where the topic allows. End with one problem that needs most of the topic's ideas at once.
 4. Give hints by the Hints rules. The test passes only when every problem is solved with no hint and no answer shown.
-5. Run Hands-on, Schedule, and Save as for any practice session, and write the session note as a final test note.
+5. Run Hands-on, Schedule, and Save as for any practice session, and write the session note as a final test note. In Hands-on, a past mistake opens the test only when it needs two or more of the topic's ideas. Otherwise, pose it later in the test.
 
 ## Hands-on
 
@@ -97,4 +97,4 @@ Save when the session ends, including when the learner stops early:
 2. If `practice_repos` is set, run the live-hole check in `references/finding-past-mistakes.md` for every session, with or without Docker. The check reads migration files and git history only.
 3. Write the practice session note as `notes-format.md` says, in the topic folder with the most ideas practiced. List each problem with the ideas it tested and its result: clean, hinted, or answer shown. Name the hands-on source by repository folder name and migration file. End the note with a `## Findings` section that lists each live hole from `finding-past-mistakes.md`, with its file and what looks wrong, for the learner to check. Write "None." when there is none.
 4. Add the session note's link to the `sessions` list of each idea practiced.
-5. Tell the learner in two or three lines what was practiced, when each idea is next due, and any findings. If a topic is now ready for its final test and has no passed final test note, add one line that says so and names the request, such as `final test postgres-grants`.
+5. Tell the learner in two or three lines what was practiced, when each idea is next due, and any findings. If a topic is now ready for its final test and no passed final test covers it, as `notes-format.md` says, add one line that says so and names the request, such as `final test postgres-grants`.
