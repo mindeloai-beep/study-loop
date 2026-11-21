@@ -1,7 +1,7 @@
 # Road map mode design
 
 **Date:** 2026-10-30
-**Status:** Shipped in 0.2.0 on 2026-11-15, with the scope change that the owner made that day. See "Scope change on 2026-11-15".
+**Status:** Road map mode and the five features in "Scope change on 2026-11-15" shipped in 0.2.0 on 2026-11-15. The rules marked "Added on 2026-11-16" or "Added on 2026-11-21" are on the branch and wait for the next release.
 **Branch:** `feat/roadmap-mode`. The owner pushed it to `main` as 0.2.0 on 2026-11-15.
 
 ## Summary
@@ -232,7 +232,7 @@ Watch 03:10-09:20 for how it weighs cost. It helps you read the cost line in a p
 
 The owner heard most of these and did not object. They are the designer's calls, not the owner's.
 
-- **Link tools:** Link checks use the host's page-opening tool. `curl` adds a link check where the shell has network, and it is the only route to video facts. The `roadmap.md` reference holds the command, with no helper script.
+- **Link tools:** Link checks use the host's page-opening tool. `curl` adds a link check where the shell has network, and it is the only route to video facts. The `roadmap.md` reference holds the command, with no helper script. Added on 2026-11-21: a page URL from a search result gets `curl` only when it is an `https` URL with no shell metacharacter, in single quotes, and no link check writes a file.
 - **Saved links with an unknown result:** A saved link stays when a re-check returns "unknown", because Codex returns the same `Cache miss` for real and made-up links. Dropping it would remove every saved video in Codex, and researching again would spend the budget that saving was meant to save. The link came from a tool result in the run that saved it, so the anti-goal on links still holds.
 - **Agent model:** Ask for `haiku` only on hosts that offer that choice.
 - **Assumed items and notes:** An assumed prerequisite gets no known note, with one exception. A premise of a taught claim still gets a known note, because every `Rests on` link has to resolve, and `notes-format.md` already requires it. The existing rule that a shaky known idea becomes a taught idea covers a wrong assumption.
@@ -370,9 +370,10 @@ A final test checks that the learner can use a whole topic, not each idea alone:
 - When a practice session makes a topic ready and no passed final test covers it, `practice` says so in one line and names the request.
 - Added on 2026-11-16: When the topic is not ready, the skill says in one line how many taught ideas are below 8 days, without their titles, because a title states the claim a problem tests. It asks whether to run the test anyway, and names the ideas only if the learner declines.
 - Added on 2026-11-16: The progress view shows `passed DATE` only when the newest final test note passed and no taught idea in the topic was added after it. The readiness notice uses the same rule.
-- Added on 2026-11-16: In hands-on practice, a past mistake opens a final test only when it needs two or more of the topic's ideas.
+- Added on 2026-11-16: In hands-on practice, a past mistake opens a final test only when it needs two or more of the topic's ideas. Added on 2026-11-21: otherwise, the past mistake stays out of the final test, because a second question set beside it does not make it need two ideas.
+- Added on 2026-11-21: The first problem combines two or more ideas too. A problem combines two ideas only when its answer needs both, so a statement that a missing privilege stops before any policy runs tests one idea. No problem states its result.
 
-Eval cases: `practice-final-test-ready`, `practice-final-test-not-ready`, `practice-final-test-notice`, `practice-final-test-lapsed`, and `learn-progress-states`.
+Eval cases: `practice-final-test-ready`, `practice-final-test-not-ready`, `practice-final-test-notice`, `practice-final-test-lapsed`, `practice-final-test-past-mistake`, and `learn-progress-states`.
 
 ### Checks that reach back
 
