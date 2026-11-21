@@ -51,6 +51,9 @@ test('the skill states the page URL rule before the page command', () => {
   assert.ok(at >= 0, `roadmap.md must state the page URL rule as \`${PAGE_RULE}\``);
   assert.ok(at < command.at, 'the rule must come before the page command');
   assert.match(linkChecks, /any other URL, skip `curl`/i, 'a URL that fails the rule must get no curl command');
+  // Confirmed needs an opened page or an oEmbed title, so a status code alone confirms nothing.
+  const after = linkChecks.slice(command.at + command.text.length);
+  assert.match(after, /a 200 alone does not confirm the link/i, 'after the page command, say that a 200 alone does not confirm the link');
 });
 
 test('the page URL rule accepts real URLs and rejects hostile ones', () => {
@@ -97,13 +100,22 @@ test('every link command quotes its placeholder in single quotes', () => {
   }
 });
 
+// curl options that write a file: -o, -O, -D, and -c, also inside an option cluster such as -sSo,
+// and these long options. --trace-time and --trace-ids write nothing, so a long option must end
+// at the option's own end.
+const CURL_WRITES = new RegExp(
+  '\\s(-[A-Za-z]*[oODc]|--(?:output|output-dir|remote-name|remote-name-all|dump-header|cookie-jar|trace|trace-ascii|libcurl|stderr|etag-save|hsts|alt-svc)(?![\\w-]))',
+);
+
 test('the link commands write no file', () => {
   for (const b of blocks) {
-    // Split each pipeline outside quotes. In curl, -o, -O, and --output write a file, also inside
-    // an option cluster such as -sSo; in grep, -o only prints the matching part.
+    // Split each pipeline outside quotes. In grep, -o only prints the matching part, so only curl
+    // parts are checked for curl's write options.
     const parts = b.replace(/'[^']*'/g, "''").split('|');
     for (const curl of parts.filter((p) => /^\s*curl\b/.test(p)))
-      assert.ok(!/\s(-[A-Za-z]*[oO]|--output|--remote-name)/.test(curl), `curl writes a file:\n${b}`);
+      assert.ok(!CURL_WRITES.test(curl), `curl writes a file:\n${b}`);
+    // A -w format can write a file with %output{FILE}, inside its quotes.
+    assert.ok(!/%output\{/.test(b), `a curl -w format writes a file:\n${b}`);
     assert.ok(!parts.some((p) => /\btee\b/.test(p)), `tee writes a file:\n${b}`);
     assert.ok(!/(^|[^-])>(?!&)/.test(b.replace(/'[^']*'/g, "''")), `a command redirects into a file:\n${b}`);
     assert.ok(!/\brm\b/.test(b), `a command removes a file, so it must have written one:\n${b}`);

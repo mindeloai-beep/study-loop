@@ -148,3 +148,5 @@ Check a page with `curl`. Replace `PAGE_URL` with the checked URL, and keep it i
 ```bash
 curl -sS -m 20 -L -w '\nHTTP=%{http_code}\n' 'PAGE_URL' | grep -a '^HTTP='
 ```
+
+Any other code leaves the result to the page-opening tool, so a 200 alone does not confirm the link.
