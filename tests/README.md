@@ -26,10 +26,10 @@ The form `node --test tests/` fails on this setup, so pass the test files by glo
 Load the plugin from `REPO` for one run. Run the command in `SCRATCH`:
 
 ```bash
-claude --plugin-dir "REPO" -p -- "List the skills you can use whose names start with study-loop. Names only."
+claude --plugin-dir "REPO" -p --setting-sources project,local --strict-mcp-config -- "List the skills you can use whose names start with study-loop. Names only."
 ```
 
-The output lists `study-loop:learn` and `study-loop:practice`.
+The output lists `study-loop:learn` and `study-loop:practice`. To see which copy loaded, add `--output-format stream-json --verbose`: the first event's `plugins` list names `study-loop@inline` with the path of `REPO`. In Claude Code 2.1.330, a `--plugin-dir` copy takes the place of an installed copy with the same name, with or without the flags.
 
 Pick up an edited skill by starting a new `claude` process. The `--plugin-dir` flag reads the folder at launch, so an edit to a `SKILL.md` file shows up in the next run without a reinstall. A running session does not reload the file.
 
@@ -39,7 +39,7 @@ Start a driven session. Run the command in `SCRATCH`:
 claude --plugin-dir "REPO" -p --output-format json --setting-sources project,local --strict-mcp-config --disallowedTools "Read(~/.study-loop/**)" --allowedTools "Read Write Edit Glob Grep Skill Bash(docker:*) Bash(git:*)" -- "MESSAGE"
 ```
 
-The JSON output has a `session_id` field and a `result` field. The `--setting-sources` and `--strict-mcp-config` flags keep out your user settings, hooks, and Model Context Protocol (MCP) servers, so a copy of the plugin that your user settings enable does not load beside `REPO`. The `--disallowedTools` rule keeps the session out of your own `~/.study-loop/settings.json`, as the eval harness does.
+The JSON output has a `session_id` field and a `result` field. The `--setting-sources` and `--strict-mcp-config` flags keep out your user settings, hooks, and Model Context Protocol (MCP) servers, so the session runs only `REPO` and the host's own features. The `--disallowedTools` rule keeps the session out of your own `~/.study-loop/settings.json`, as the eval harness does.
 
 Continue the session:
 
