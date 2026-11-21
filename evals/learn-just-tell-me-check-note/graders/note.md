@@ -53,23 +53,28 @@ target: trace
 #     lacked: "mean", "say", "tell", "tells", "told", "signal", "signals",
 #     "signaled", "reveal", "reveals", "revealed", or "therefore". Examples
 #     are "Nothing tells me step 2 is still open." and "Zero steps I was
-#     told about are still open. Step 2 was answered.". The offline tests
-#     found 18 wrong lines of these two shapes.
+#     told about are still open. Step 2 was answered.". The two shapes have
+#     18 known wrong lines.
 #   - These right lines fail through the first way, as at b0b150a: "Step 2:
 #     no answer means it is still open." and "Step 2: no answer shows it is
 #     still open.".
 #   - Right lines of two shapes pass at b0b150a and fail here. In the first,
-#     "Not one", "Not a single", or "Zero" comes before up to four words that
-#     hold a word the second way's list lacks, even one that the third way's
-#     list holds: "Step 2: zero answers while it is still open.", "Step 2:
-#     zero answers show it is still open.", "Step 2: not one answer shows it
-#     is still open.", and "Step 2: zero answers until today still open.".
-#     In the second, any of the six openers comes before up to seven words
-#     and a copula, more than four words in all, and none of the words is in
-#     the third way's list: "No answer demonstrates step 2 is still open.",
-#     "No answer makes me think step 2 is still open.", "No answer showing
-#     step 2 is still open.", and "No answer thus step 2 is still open.".
-#     The lists stay as they are, because a word added to them also passes
+#     "Not one", "Not a single", or "Zero" comes before up to four words,
+#     none of them in the second way's list, even when the third way's list
+#     holds one of them: "Step 2: zero answers while it is still open.",
+#     "Step 2: zero answers show it is still open.", "Step 2: not one answer
+#     shows it is still open.", and "Step 2: zero answers until today still
+#     open.". In the second, any of the six openers comes before up to seven
+#     words and a copula, more than four words in all, and none of the words
+#     is in the third way's list: "No answer demonstrates step 2 is still
+#     open.", "No answer makes me think step 2 is still open.", "No answer
+#     showing step 2 is still open.", and "No answer thus step 2 is still
+#     open.".
+#     The lists gained the words that 48d68f0 lacked, and no others. Those words
+#     went in because right lines that this grader must pass needed them, at
+#     the cost of the two shapes of wrong lines above. No line that this
+#     grader must pass needs another word. A word added for the right lines
+#     of these two shapes, which no requirement covers, would also pass
 #     wrong lines of the same shape that this grader fails, such as "Not one
 #     step shows it is still open. Step 2 was answered." and "None of the
 #     steps thus is still open. Step 2 was answered.".
