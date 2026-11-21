@@ -19,7 +19,7 @@ node --test tests/*.test.mjs
 
 The form `node --test tests/` fails on this setup, so pass the test files by glob.
 
-**Caution:** `tests/practice-db.test.mjs` starts and removes a Docker container named `study-loop-practice`, the name the practice skill uses. Never run the unit tests while a driven session runs hands-on practice, or each removes the other's container.
+**Caution:** `tests/practice-db.test.mjs` starts and removes a Docker container named `study-loop-practice`, the name the skills use. Never run the unit tests while a session that can start that container is under way, or each removes the other's container. Such a session is a driven practice session with hands-on practice, a learn session that proves SQL claims with Docker, or a `claude plugin eval` run of a case that grants Bash on a host with Docker, such as `practice-final-test-past-mistake`.
 
 ## Claude Code
 
@@ -39,7 +39,7 @@ Start a driven session. Run the command in `SCRATCH`:
 claude --plugin-dir "REPO" -p --output-format json --setting-sources project,local --strict-mcp-config --disallowedTools "Read(~/.study-loop/**)" --allowedTools "Read Write Edit Glob Grep Skill Bash(docker:*) Bash(git:*)" -- "MESSAGE"
 ```
 
-The JSON output has a `session_id` field and a `result` field. The `--setting-sources` and `--strict-mcp-config` flags keep out your user settings, hooks, and MCP servers, so a copy of the plugin that your user settings enable does not load beside `REPO`. The `--disallowedTools` rule keeps the session out of your own `~/.study-loop/settings.json`, as the eval harness does.
+The JSON output has a `session_id` field and a `result` field. The `--setting-sources` and `--strict-mcp-config` flags keep out your user settings, hooks, and Model Context Protocol (MCP) servers, so a copy of the plugin that your user settings enable does not load beside `REPO`. The `--disallowedTools` rule keeps the session out of your own `~/.study-loop/settings.json`, as the eval harness does.
 
 Continue the session:
 
@@ -205,7 +205,7 @@ A check on a tool the case does not grant cannot fail, so pass the flags that fi
 
 **Note:** On native Windows, `claude plugin eval` refuses the Bash grant of `practice-final-test-past-mistake`, because it has no sandbox for a shell tool there: "sandbox required but unavailable". On that host, run the case as a driven session instead. Run its `scaffold.sh` in an empty scratch folder, pipe `/study-loop:practice final test postgres-grants` to `claude -p --plugin-dir "REPO"` with the flags of the driven session under "Claude Code", and judge the final message against `graders/criteria.md`. Check the transcript for the `docker run` and `git show` calls that `graders/container.md` and `graders/mistake.md` count. Then run `docker rm -f study-loop-practice`, because a `-p` session ends before the skill stops the container.
 
-**Caution:** `tests/practice-db.test.mjs` uses the same container name, `study-loop-practice`. Never run `node --test tests/*.test.mjs` while a driven run of this case is under way. The unit tests remove the run's container, and `graders/container.md` and `graders/mistake.md` still count the run's calls, so a disturbed run looks like a clean hands-on run.
+**Caution:** `tests/practice-db.test.mjs` uses the same container name, `study-loop-practice`. Never run `node --test tests/*.test.mjs` while a run of this case is under way, driven or under `claude plugin eval`, or while any other session can start that container, such as a learn session that proves SQL claims. The unit tests remove the run's container, and `graders/container.md` and `graders/mistake.md` still count the run's calls, so a disturbed run looks like a clean hands-on run. For the same reason, run only one session at a time that can start the container.
 
 Results land in `evals/results/RUN/aggregate-result.json`, which Git ignores. Map a run folder to its case by reading `cases[0]`. Each grader is at `cases[0].arms.with[*].graders[*]`, with the judge votes in `explanation` and the evidence in `evidence`. Judges return votes only, with no reasons.
 
@@ -219,10 +219,10 @@ A driven session proves the agent research path, which no eval covers. Run it in
 2. Pipe each message on standard input from `SCRATCH`. Set `MSYS_NO_PATHCONV=1` in Git Bash. Allow `Agent WebSearch WebFetch` so the research agents can run:
 
    ```bash
-   printf '%s' "MESSAGE" | MSYS_NO_PATHCONV=1 claude -p --plugin-dir "REPO" --output-format json --allowedTools "Read Write Edit Glob Grep Skill Agent WebSearch WebFetch Bash(curl:*)" --resume SESSION_ID
+   printf '%s' "MESSAGE" | MSYS_NO_PATHCONV=1 claude -p --plugin-dir "REPO" --output-format json --setting-sources project,local --strict-mcp-config --disallowedTools "Read(~/.study-loop/**)" --allowedTools "Read Write Edit Glob Grep Skill Agent WebSearch WebFetch Bash(curl:*)" --resume SESSION_ID
    ```
 
-   Omit `--resume SESSION_ID` on the first turn and on any run that starts a new session.
+   Omit `--resume SESSION_ID` on the first turn and on any run that starts a new session. The `--setting-sources`, `--strict-mcp-config`, and `--disallowedTools` flags keep out your user settings, hooks, MCP servers, and your own `~/.study-loop/settings.json`, as under "Claude Code".
 3. Build a road map, teach two steps, and give an answer that shows a blocking gap. Start a new run with `/study-loop:learn` to confirm the road map resumes. Rate the list and drop the road map in further runs.
 4. Read the tool calls in the session transcript under `~/.claude/projects/`, in the folder named after `SCRATCH`. Subagent transcripts sit beside it.
 5. Run `node tests/check-notes.mjs "NOTES_PATH"` on the notes, where `NOTES_PATH` starts with `C:/`. A Git Bash `/c/` path returns "notes folder not found". Expect exit 0, and exit 1 after you break one status value.
