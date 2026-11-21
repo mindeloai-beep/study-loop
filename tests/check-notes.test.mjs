@@ -248,6 +248,7 @@ roadmap('resource needs a read-from line', swap(/  - Read from: .*\n/, ''), /Rea
 roadmap('resource needs a date line', swap(/  - Date: .*\n/, ''), /Date line/);
 roadmap('resource needs a link line', swap(/  - Link: .*\n/, ''), /Link line/);
 roadmap('link date must be real', swap('Link: opened 2026-10-30', 'Link: opened 2026-02-30'), /Link must be/);
+roadmap('resource line without a link', swap('- [PostgreSQL privileges](https://www.postgresql.org/docs/17/ddl-priv.html), page', '- PostgreSQL privileges, page'), /resource line must be/);
 
 test('roadmap: without a separator row, the first topic row is still checked', () => {
   const problems = mutate((r) => edit(ROADMAP(r), (t) => t.replace('|---|---|---|---|\n', '').replace('| in progress |', '| started |')));
