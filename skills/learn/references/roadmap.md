@@ -113,7 +113,7 @@ A resource alone is not proof of a fact. The verification order in `session-rule
 
 ## Link checks
 
-The main session runs this check on each chosen resource when it first finds one, and on saved links at the point the After the plan rule names. Use the host's page-opening tool. Where the shell has network, `curl` adds a check. Classify each link:
+The main session runs this check on each chosen resource when it first finds one, and on saved links at the point the After the plan rule names. Use the host's page-opening tool. Where the shell has network, `curl` adds a check, with the commands at the end of this section. No check writes a file. Classify each link:
 
 - **Confirmed:** an opened page or an oEmbed title. Write `Link: opened DATE`.
 - **Rejected:** a 404 or a 400.
@@ -140,3 +140,11 @@ curl -sS -m 30 -A 'Mozilla/5.0' -H 'Accept-Language: en' 'https://www.youtube.co
 ```
 
 Use the first `lengthSeconds` and the first `publishDate` match. A video with no `chapterRenderer` match has no published chapters.
+
+A page URL comes from a search result, so check it before `curl` uses it. Run `curl` on a page URL only if it matches `^https://[A-Za-z0-9._~/?#=%+:@,-]+$`: an `https` URL with no space, quote, backslash, or shell metacharacter such as `$`, `` ` ``, `;`, `&`, `|`, `(`, `)`, `<`, or `>`. For any other URL, skip `curl` and classify the link by the page-opening tool alone.
+
+Check a page with `curl`. Replace `PAGE_URL` with the checked URL, and keep it in single quotes. The command prints only the status code and writes no file. A 404 or a 400 rejects the link:
+
+```bash
+curl -sS -m 20 -L -w '\nHTTP=%{http_code}\n' 'PAGE_URL' | grep -a '^HTTP='
+```

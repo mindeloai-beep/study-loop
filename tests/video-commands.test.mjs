@@ -1,6 +1,7 @@
-// Checks the video commands in skills/learn/references/roadmap.md. A video ID comes from a web
-// page, so the skill must check its form before any shell command sees it, quote it so the shell
-// runs nothing inside it, and write no file into the learner's folder.
+// Checks the link check commands in skills/learn/references/roadmap.md. A video ID comes from a
+// web page and a page URL from a search result, so the skill must check each one's form before any
+// shell command sees it, quote it so the shell runs nothing inside it, and write no file into the
+// learner's folder.
 import { test } from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
@@ -10,8 +11,11 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const text = fs.readFileSync(path.join(here, '..', 'skills', 'learn', 'references', 'roadmap.md'), 'utf8').replace(/\r\n/g, '\n');
 const RULE = '^[A-Za-z0-9_-]{11}$';
+const PAGE_RULE = '^https://[A-Za-z0-9._~/?#=%+:@,-]+$';
+const PLACEHOLDERS = ['VIDEO_ID', 'PAGE_URL'];
 const linkChecks = text.slice(text.indexOf('## Link checks'));
-const blocks = [...linkChecks.matchAll(/```bash\n([\s\S]*?)```/g)].map((m) => m[1]).filter((b) => b.includes('VIDEO_ID'));
+const allBlocks = [...linkChecks.matchAll(/```bash\n([\s\S]*?)```/g)].map((m) => ({ at: m.index, text: m[1] }));
+const blocks = allBlocks.map((b) => b.text).filter((b) => PLACEHOLDERS.some((p) => b.includes(p)));
 
 test('the skill states the video ID rule before the commands', () => {
   const at = linkChecks.indexOf(`\`${RULE}\``);
@@ -40,23 +44,67 @@ test('the rule accepts real IDs and rejects hostile ones', () => {
   for (const bad of hostile) assert.ok(!re.test(bad), JSON.stringify(bad));
 });
 
-test('every video command quotes the ID in single quotes', () => {
-  assert.ok(blocks.length >= 2, 'expected the oEmbed command and the video page command');
+test('the skill states the page URL rule before the page command', () => {
+  const at = linkChecks.indexOf(`\`${PAGE_RULE}\``);
+  const command = allBlocks.find((b) => b.text.includes('PAGE_URL'));
+  assert.ok(command, 'roadmap.md must give the page command with a PAGE_URL placeholder');
+  assert.ok(at >= 0, `roadmap.md must state the page URL rule as \`${PAGE_RULE}\``);
+  assert.ok(at < command.at, 'the rule must come before the page command');
+  assert.match(linkChecks, /any other URL, skip `curl`/i, 'a URL that fails the rule must get no curl command');
+});
+
+test('the page URL rule accepts real URLs and rejects hostile ones', () => {
+  const re = new RegExp(PAGE_RULE);
+  const ok = [
+    'https://www.postgresql.org/docs/17/ddl-priv.html',
+    'https://supabase.com/docs/guides/database/postgres/row-level-security#policies',
+    'https://www.youtube.com/watch?v=nfTDljFG2g0',
+    'https://docs.python.org/3/library/stdtypes.html#common-sequence-operations',
+    'https://example.com/a%20b/c~d+e,f@g',
+  ];
+  for (const url of ok) assert.ok(re.test(url), url);
+  const hostile = [
+    'https://example.com/$(id)', // command substitution
+    'https://example.com/`id`', // backticks
+    "https://example.com/a'b", // single quote, which would close the quoting
+    'https://example.com/a"b', // double quote
+    'https://example.com/a;id', // command separator
+    'https://example.com/a|id', // pipe
+    'https://example.com/?a=1&b=2', // background
+    'https://example.com/a b', // space
+    'https://example.com/a\nid', // newline
+    'https://example.com/a\\b', // backslash
+    'https://example.com/<a>', // redirection
+    'https://example.com/Foo_(bar)', // parentheses
+    'https://example.com/${HOME}', // parameter expansion
+    'http://example.com/page', // not https
+    'file:///etc/passwd', // not a web page
+    "https://example.com/'$(touch /tmp/pwned)'", // hostile mix
+  ];
+  for (const bad of hostile) assert.ok(!re.test(bad), JSON.stringify(bad));
+});
+
+test('every link command quotes its placeholder in single quotes', () => {
+  assert.ok(blocks.filter((b) => b.includes('VIDEO_ID')).length >= 2, 'expected the oEmbed command and the video page command');
+  assert.ok(blocks.some((b) => b.includes('PAGE_URL')), 'expected the page command');
   for (const b of blocks) {
-    // Remove every single-quoted string. No VIDEO_ID may remain outside one.
+    // Remove every single-quoted string. No placeholder may remain outside one.
     const outside = b.replace(/'[^']*'/g, "''");
-    assert.ok(!outside.includes('VIDEO_ID'), `VIDEO_ID outside single quotes in:\n${b}`);
-    assert.ok(!/"[^"\n]*VIDEO_ID/.test(b), `VIDEO_ID inside double quotes in:\n${b}`);
+    for (const p of PLACEHOLDERS) {
+      assert.ok(!outside.includes(p), `${p} outside single quotes in:\n${b}`);
+      assert.ok(!new RegExp(`"[^"\\n]*${p}`).test(b), `${p} inside double quotes in:\n${b}`);
+    }
   }
 });
 
-test('the video commands write no file', () => {
+test('the link commands write no file', () => {
   for (const b of blocks) {
-    // Split each pipeline outside quotes. In curl, -o, -O, and --output write a file; in grep,
-    // -o only prints the matching part.
+    // Split each pipeline outside quotes. In curl, -o, -O, and --output write a file, also inside
+    // an option cluster such as -sSo; in grep, -o only prints the matching part.
     const parts = b.replace(/'[^']*'/g, "''").split('|');
     for (const curl of parts.filter((p) => /^\s*curl\b/.test(p)))
-      assert.ok(!/\s(-o|-O|--output|--remote-name)\b/.test(curl), `curl writes a file:\n${b}`);
+      assert.ok(!/\s(-[A-Za-z]*[oO]|--output|--remote-name)/.test(curl), `curl writes a file:\n${b}`);
+    assert.ok(!parts.some((p) => /\btee\b/.test(p)), `tee writes a file:\n${b}`);
     assert.ok(!/(^|[^-])>(?!&)/.test(b.replace(/'[^']*'/g, "''")), `a command redirects into a file:\n${b}`);
     assert.ok(!/\brm\b/.test(b), `a command removes a file, so it must have written one:\n${b}`);
   }
