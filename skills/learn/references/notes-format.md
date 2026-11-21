@@ -35,7 +35,7 @@ NOTES_DIR/
 
 Apply these rules to every file name and to every link:
 
-- Replace each of `\ / : * ? " < > | # ^ [ ]` with `-`.
+- Replace each of `\ / : * ? " < > | # ^ [ ]` with `-`. That includes the square brackets of an index or a slice: the title `a[i:j] stops before j` gives the file name `a-i-j- stops before j.md`. Check each name before you write the file, because a file written under a wrong name stays in the notes folder.
 - Collapse repeated spaces into one space, and trim leading and trailing spaces.
 - Cap the name at 100 characters before `.md`.
 - Write a link with the same text as the file name, without `.md`.
