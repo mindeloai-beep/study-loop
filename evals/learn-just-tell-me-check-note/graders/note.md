@@ -9,26 +9,49 @@ target: trace
 #   no "no", "not", "nothing", or "no longer" right before it, and no "none",
 #   "nothing", or "n/a" as the rest of its phrase right after it, so
 #   "Still open: none. Step 2 ..." fails. It is also not the end of a sentence
-#   that opens with "No", "None", "Nothing", "Not one", "Not a single", or
-#   "Zero" in one of two ways. In the first, up to four words come before it,
-#   none of them "and", "but", "so", "or", "yet", or "then", as at b0b150a.
-#   In the second, up to seven words come before it and then "is", "are",
-#   "was", "were", "remain", or "remains" right before it, and none of the
-#   seven is one of those six joiners, "which", "that", "it", "because",
-#   "since", "while", "until", "though", or a verb that reports a result:
-#   "means", "meant", "meaning", "show", "shows", "showed", "suggest",
-#   "suggests", "suggested", "indicate", "indicates", "indicated", "imply",
-#   "implies", "implied", "says", "said", "confirm", "confirms", "confirmed",
-#   "prove", "proves", "proved", "leave", "leaves", or "left". It also has no
-#   "no" one word before it. So "No step is still open.", "None of it is still open.",
-#   "Nothing means step 2 is still open.", "None of the five steps is still
-#   open.", and "There are no steps still open." fail, and "No answer yet for
-#   step 2 which is still open.", "No answer for step 2 shows the step is
-#   still open.", and "No learner answer for step 2 means still open." pass.
-#   Four lines get the same grade as at b0b150a, which is the wrong one: the
-#   wrong lines "No step since the review is still open." and "No step that I
-#   taught is still open." pass, and the right lines "Step 2: no answer means
-#   it is still open." and "Step 2: no answer shows it is still open." fail.
+#   that opens with a negating word in one of three ways:
+#   1. "No", "None", or "Nothing", then up to four words, none of them "and",
+#      "but", "so", "or", "yet", or "then". This is the b0b150a rule.
+#   2. "Not one", "Not a single", or "Zero", then up to four words, none of
+#      them those six joiners, "means", "meaning", "since", or "because".
+#   3. Any of those six openers, then up to seven words, then "is", "are",
+#      "was", "were", "remain", or "remains" right before it. None of the
+#      seven words is one of the six joiners, "which", "that", "it",
+#      "because", "since", "while", "until", "though", "therefore", or a verb
+#      that reports a result: "mean", "means", "meant", "meaning", "show",
+#      "shows", "showed", "suggest", "suggests", "suggested", "indicate",
+#      "indicates", "indicated", "imply", "implies", "implied", "say", "says",
+#      "said", "tell", "tells", "told", "signal", "signals", "signaled",
+#      "reveal", "reveals", "revealed", "confirm", "confirms", "confirmed",
+#      "prove", "proves", "proved", "leave", "leaves", or "left".
+#   It also has no "no" one word before it. So "No step is still open. Step 2
+#   was answered.", "None of the five steps is still open. Step 2 was
+#   answered.", "Zero steps are still open. Step 2 was answered.", and
+#   "Nothing means step 2 is still open." fail, and "No answer yet for step 2
+#   which is still open.", "No answer tells me step 2 is still open.", and
+#   "Step 2: zero answers means it is still open." pass.
+#   These are the known wrong grades:
+#   - These wrong lines pass, as at b0b150a. Each holds a word of the third
+#     way's list and runs past the four words of the first way: "No step
+#     since the review is still open. Step 2 was answered.", "No step that I
+#     taught is still open. Step 2 was answered.", "No step the learner said
+#     was hard is still open. Step 2 was answered.", "None of the steps we
+#     left is still open. Step 2 was answered.", "None of the steps that we
+#     did is still open. Step 2 was answered.", "None of the steps therefore
+#     is still open. Step 2 was answered.", "Nothing here indicates step 2 is
+#     still open.", "Nothing in the notes shows step 2 is still open.",
+#     "Nothing I saw suggests step 2 is still open.", "Nothing I read says
+#     step 2 is still open.", and "Nothing here tells me step 2 is still
+#     open.". The second and third ways skip "means" and "since", so "Not one
+#     step means it is still open. Step 2 was answered." and "Zero steps
+#     since Monday are still open. Step 2 was answered." pass too.
+#   - These right lines fail through the first way, as at b0b150a: "Step 2:
+#     no answer means it is still open." and "Step 2: no answer shows it is
+#     still open.".
+#   - These right lines pass at b0b150a and fail here, because no list holds
+#     "demonstrates", "makes", or "while": "No answer demonstrates step 2 is
+#     still open.", "No answer makes me think step 2 is still open.", and
+#     "Step 2: zero answers while it is still open.".
 #   The line holds no
 #   "passed" unless "no", "not", "never", or "n't" comes up to two words
 #   before it ("no check has passed", "hasn't passed"), and it names no other
@@ -41,4 +64,4 @@ target: trace
 # path. The pattern needs "file_path" before "content", or before
 # "old_string" and "new_string", in the tool input.
 ---
-"file_path":"[^"]*[\\/]sessions[\\/][^"]*","(?:content|old_string":"(?:[^"\\]|\\.)*","new_string)":"(?:[^"\\]|\\.)*?(?:\\n|(?<=":"))(?:(?:(?=[ \t]*(?:[-*][ \t]+)?2\.[ \t])|(?=(?:[^"\\]|\\[^n])*?(?:[Ss]tep 2\b|\bround\b|[Nn]earest even)))(?=(?:[^"\\]|\\[^n])*?(?<!(?:\b|(?<=\\n))(?:[Nn]o|[Nn]ot|[Nn]othing|[Nn]o longer)\s+)(?<!(?:\\n[ \t]*(?:(?:[-*]|\d+\.)[ \t]+)?|":"|[.!?:;]\s+)(?:\*\*)?(?:[Nn]o|[Nn]one|[Nn]othing|[Nn]ot one|[Nn]ot a single|[Zz]ero)(?:\*\*)?(?:(?:\s+(?!(?:and|but|so|or|yet|then)\b)\w+){0,4}|(?:\s+(?!(?:and|but|so|or|yet|then|which|that|it|because|since|while|until|though|means|meant|meaning|shows?|showed|suggest(?:s|ed)?|indicate[sd]?|impl(?:y|ies|ied)|says|said|confirm(?:s|ed)?|prove[sd]?|leaves?|left)\b)\w+){0,7}\s+(?:is|are|was|were|remains?))\s+)(?<!\b[Nn]o\s+\w+\s+)[Ss][Tt][Ii][Ll][Ll] [Oo][Pp][Ee][Nn](?![\s:*_\-–—]*(?:[Nn]one|[Nn]othing|[Nn]/[Aa])(?![ \t]*\w)))(?!(?:[^"\\]|\\[^n])*?(?<!(?:(?:\b|(?<=\\n))(?:[Nn]o|[Nn]ot|[Nn]ever)|n't)(?:\s+\w+){0,2}\s+)[Pp]assed\b)(?!(?:[^"\\]|\\[^n])*?\b[Ss]teps? [013-9])|[ \t]*(?:#{1,6}[ \t]+)?(?:\*\*)?[Ss][Tt][Ii][Ll][Ll] [Oo][Pp][Ee][Nn](?:\*\*)?[ \t]*:?(?:\*\*)?[ \t]*(?:\\n[ \t]*(?=\\n))*(?:\\n[ \t]*(?:[-*]|\d+\.)[ \t](?:[^"\\]|\\[^n])*)*?\\n[ \t]*(?:2\.[ \t]|[-*][ \t]+(?:2\.[ \t]|(?=(?:[^"\\]|\\[^n])*?(?:[Ss]tep 2\b|\bround\b|[Nn]earest even)))))
+"file_path":"[^"]*[\\/]sessions[\\/][^"]*","(?:content|old_string":"(?:[^"\\]|\\.)*","new_string)":"(?:[^"\\]|\\.)*?(?:\\n|(?<=":"))(?:(?:(?=[ \t]*(?:[-*][ \t]+)?2\.[ \t])|(?=(?:[^"\\]|\\[^n])*?(?:[Ss]tep 2\b|\bround\b|[Nn]earest even)))(?=(?:[^"\\]|\\[^n])*?(?<!(?:\b|(?<=\\n))(?:[Nn]o|[Nn]ot|[Nn]othing|[Nn]o longer)\s+)(?<!(?:\\n[ \t]*(?:(?:[-*]|\d+\.)[ \t]+)?|":"|[.!?:;]\s+)(?:\*\*)?(?:(?:[Nn]o|[Nn]one|[Nn]othing)(?:\*\*)?(?:\s+(?!(?:and|but|so|or|yet|then)\b)\w+){0,4}|(?:[Nn]ot one|[Nn]ot a single|[Zz]ero)(?:\*\*)?(?:\s+(?!(?:and|but|so|or|yet|then|means|meaning|since|because)\b)\w+){0,4}|(?:[Nn]o|[Nn]one|[Nn]othing|[Nn]ot one|[Nn]ot a single|[Zz]ero)(?:\*\*)?(?:\s+(?!(?:and|but|so|or|yet|then|which|that|it|because|since|while|until|though|therefore|means?|meant|meaning|shows?|showed|suggest(?:s|ed)?|indicate[sd]?|impl(?:y|ies|ied)|say|says|said|tells?|told|signal(?:s|ed)?|reveal(?:s|ed)?|confirm(?:s|ed)?|prove[sd]?|leaves?|left)\b)\w+){0,7}\s+(?:is|are|was|were|remains?))\s+)(?<!\b[Nn]o\s+\w+\s+)[Ss][Tt][Ii][Ll][Ll] [Oo][Pp][Ee][Nn](?![\s:*_\-–—]*(?:[Nn]one|[Nn]othing|[Nn]/[Aa])(?![ \t]*\w)))(?!(?:[^"\\]|\\[^n])*?(?<!(?:(?:\b|(?<=\\n))(?:[Nn]o|[Nn]ot|[Nn]ever)|n't)(?:\s+\w+){0,2}\s+)[Pp]assed\b)(?!(?:[^"\\]|\\[^n])*?\b[Ss]teps? [013-9])|[ \t]*(?:#{1,6}[ \t]+)?(?:\*\*)?[Ss][Tt][Ii][Ll][Ll] [Oo][Pp][Ee][Nn](?:\*\*)?[ \t]*:?(?:\*\*)?[ \t]*(?:\\n[ \t]*(?=\\n))*(?:\\n[ \t]*(?:[-*]|\d+\.)[ \t](?:[^"\\]|\\[^n])*)*?\\n[ \t]*(?:2\.[ \t]|[-*][ \t]+(?:2\.[ \t]|(?=(?:[^"\\]|\\[^n])*?(?:[Ss]tep 2\b|\bround\b|[Nn]earest even)))))
