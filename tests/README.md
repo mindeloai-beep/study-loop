@@ -29,7 +29,7 @@ Load the plugin from `REPO` for one run. Run the command in `SCRATCH`:
 claude --plugin-dir "REPO" -p --setting-sources project,local --strict-mcp-config -- "List the skills you can use whose names start with study-loop. Names only."
 ```
 
-The output lists `study-loop:learn` and `study-loop:practice`. To see which copy loaded, add `--output-format stream-json --verbose`. In Claude Code 2.1.330, the first event is the `init` event, and its `plugins` list holds one copy of study-loop, `study-loop@inline`, with the path of `REPO`. Without `--setting-sources project,local --strict-mcp-config`, and with user settings that enable an installed copy of study-loop, the `init` event comes after any events from your hooks and still lists only `study-loop@inline`.
+The output lists `study-loop:learn` and `study-loop:practice`. To see which copy loaded, add `--output-format stream-json --verbose`. In Claude Code 2.1.330, the first event is the `init` event, and its `plugins` list holds one copy of study-loop, `study-loop@inline`, with the path of `REPO`. Without `--setting-sources project,local --strict-mcp-config`, and with user settings that enable an installed copy of study-loop, the `init` event comes after any events from your hooks, and `study-loop@inline` is still the only copy of study-loop in its `plugins` list.
 
 Pick up an edited skill by starting a new `claude` process. The `--plugin-dir` flag reads the folder at launch, so an edit to a `SKILL.md` file shows up in the next run without a reinstall. A running session does not reload the file.
 
