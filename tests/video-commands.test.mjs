@@ -101,10 +101,10 @@ test('every link command quotes its placeholder in single quotes', () => {
 });
 
 // curl options that write a file: -o, -O, -D, and -c, also inside an option cluster such as -sSo,
-// and these long options. --trace-time and --trace-ids write nothing, so a long option must end
-// at the option's own end.
+// and these long options. --ssl-sessions saves TLS session tickets to its file. --trace-time and
+// --trace-ids write nothing, so a long option must end at the option's own end.
 const CURL_WRITES = new RegExp(
-  '\\s(-[A-Za-z]*[oODc]|--(?:output|output-dir|remote-name|remote-name-all|dump-header|cookie-jar|trace|trace-ascii|libcurl|stderr|etag-save|hsts|alt-svc)(?![\\w-]))',
+  '\\s(-[A-Za-z]*[oODc]|--(?:output|output-dir|remote-name|remote-name-all|dump-header|cookie-jar|trace|trace-ascii|libcurl|stderr|etag-save|hsts|alt-svc|ssl-sessions)(?![\\w-]))',
 );
 
 test('the link commands write no file', () => {
