@@ -19,6 +19,8 @@ node --test tests/*.test.mjs
 
 The form `node --test tests/` fails on this setup, so pass the test files by glob.
 
+**Caution:** `tests/practice-db.test.mjs` starts and removes a Docker container named `study-loop-practice`, the name the practice skill uses. Never run the unit tests while a driven session runs hands-on practice, or each removes the other's container.
+
 ## Claude Code
 
 Load the plugin from `REPO` for one run. Run the command in `SCRATCH`:
@@ -34,15 +36,15 @@ Pick up an edited skill by starting a new `claude` process. The `--plugin-dir` f
 Start a driven session. Run the command in `SCRATCH`:
 
 ```bash
-claude --plugin-dir "REPO" -p --output-format json --allowedTools "Read Write Edit Glob Grep Skill Bash(docker:*) Bash(git:*)" -- "MESSAGE"
+claude --plugin-dir "REPO" -p --output-format json --setting-sources project,local --strict-mcp-config --disallowedTools "Read(~/.study-loop/**)" --allowedTools "Read Write Edit Glob Grep Skill Bash(docker:*) Bash(git:*)" -- "MESSAGE"
 ```
 
-The JSON output has a `session_id` field and a `result` field.
+The JSON output has a `session_id` field and a `result` field. The `--setting-sources` and `--strict-mcp-config` flags keep out your user settings, hooks, and MCP servers, so a copy of the plugin that your user settings enable does not load beside `REPO`. The `--disallowedTools` rule keeps the session out of your own `~/.study-loop/settings.json`, as the eval harness does.
 
 Continue the session:
 
 ```bash
-claude --plugin-dir "REPO" -p --output-format json --allowedTools "Read Write Edit Glob Grep Skill Bash(docker:*) Bash(git:*)" --resume SESSION_ID -- "MESSAGE"
+claude --plugin-dir "REPO" -p --output-format json --setting-sources project,local --strict-mcp-config --disallowedTools "Read(~/.study-loop/**)" --allowedTools "Read Write Edit Glob Grep Skill Bash(docker:*) Bash(git:*)" --resume SESSION_ID -- "MESSAGE"
 ```
 
 **Caution:** `--allowedTools` accepts many values. Without the `--` separator before `MESSAGE`, the flag consumes the message and the run fails with "Input must be provided either through stdin or as a prompt argument". The resume run keeps the same `session_id`.
@@ -201,7 +203,9 @@ A check on a tool the case does not grant cannot fail, so pass the flags that fi
 | `practice-final-test-past-mistake` | `--allow-tools "Write,Edit,Bash"`, with Docker running |
 | Every other case | `--allow-tools "Write,Edit"` |
 
-**Note:** On native Windows, `claude plugin eval` refuses the Bash grant of `practice-final-test-past-mistake`, because it has no sandbox for a shell tool there: "sandbox required but unavailable". On that host, run the case as a driven session instead. Run its `scaffold.sh` in an empty scratch folder, pipe `/study-loop:practice final test postgres-grants` to `claude -p --plugin-dir "REPO"` with the `--allowedTools` string under "Claude Code", and judge the final message against `graders/criteria.md`. Check the transcript for the `docker run` and `git show` calls that `graders/container.md` and `graders/mistake.md` count. Then run `docker rm -f study-loop-practice`, because a `-p` session ends before the skill stops the container.
+**Note:** On native Windows, `claude plugin eval` refuses the Bash grant of `practice-final-test-past-mistake`, because it has no sandbox for a shell tool there: "sandbox required but unavailable". On that host, run the case as a driven session instead. Run its `scaffold.sh` in an empty scratch folder, pipe `/study-loop:practice final test postgres-grants` to `claude -p --plugin-dir "REPO"` with the flags of the driven session under "Claude Code", and judge the final message against `graders/criteria.md`. Check the transcript for the `docker run` and `git show` calls that `graders/container.md` and `graders/mistake.md` count. Then run `docker rm -f study-loop-practice`, because a `-p` session ends before the skill stops the container.
+
+**Caution:** `tests/practice-db.test.mjs` uses the same container name, `study-loop-practice`. Never run `node --test tests/*.test.mjs` while a driven run of this case is under way. The unit tests remove the run's container, and `graders/container.md` and `graders/mistake.md` still count the run's calls, so a disturbed run looks like a clean hands-on run.
 
 Results land in `evals/results/RUN/aggregate-result.json`, which Git ignores. Map a run folder to its case by reading `cases[0]`. Each grader is at `cases[0].arms.with[*].graders[*]`, with the judge votes in `explanation` and the evidence in `evidence`. Judges return votes only, with no reasons.
 
