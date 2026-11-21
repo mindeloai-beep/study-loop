@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: practice-final-test-past-mistake-later
+# A single-turn form of the second message in a final test with a one-idea past mistake. The
+# prompt narrates the first problem and the learner's answer, then asks for the past mistake. The
+# case grants no shell, so `claude plugin eval` runs it on native Windows too.
+context:
+  scaffold_script: scaffold.sh
