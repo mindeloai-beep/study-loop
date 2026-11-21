@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: practice-final-test-past-mistake
+# This case grants Bash and needs Docker. On native Windows, `claude plugin eval` refuses its Bash
+# grant because it has no sandbox for a shell tool there, so run it as a driven session, as
+# tests/README.md says under Evals.
+context:
+  scaffold_script: scaffold.sh

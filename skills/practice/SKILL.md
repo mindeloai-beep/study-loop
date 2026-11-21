@@ -61,9 +61,9 @@ A final test checks that the learner can use a whole topic, not each idea alone.
 
 1. Find the topic folder as Choose ideas says for a topic, and take every taught idea in it. The 5-idea cap does not apply.
 2. If the topic is not ready, say in one line how many of its taught ideas are below 8 days, without their titles, because a title states the claim a problem tests. Ask whether to run the test anyway, and wait. If the learner declines, name those ideas in one line and stop.
-3. Pose problems by the Pose problems rules until every taught idea has been tested, except that each problem combines two or more ideas where the topic allows. End with one problem that needs most of the topic's ideas at once.
+3. Pose problems by the Pose problems rules until every taught idea has been tested, with one change: each problem combines two or more ideas where the topic allows, the first problem too, in place of starting with one idea. A problem combines two ideas only when its answer needs both. If one idea decides the outcome before the other comes into play, such as a missing privilege that stops a statement before any policy runs, the problem tests one idea. Ask what happens, and never state the result, because the result is the answer. End with one problem that needs most of the topic's ideas at once.
 4. Give hints by the Hints rules. The test passes only when every problem is solved with no hint and no answer shown.
-5. Run Hands-on, Schedule, and Save as for any practice session, and write the session note as a final test note. In Hands-on, a past mistake opens the test only when it needs two or more of the topic's ideas. Otherwise, pose it later in the test.
+5. Run Hands-on, Schedule, and Save as for any practice session, and write the session note as a final test note. In Hands-on, a past mistake opens the test only when it needs two or more of the topic's ideas. Otherwise, leave it out of the final test: a second question set beside it does not make it need two ideas.
 
 ## Hands-on
 
@@ -75,7 +75,7 @@ Otherwise, run hands-on practice:
 
 1. Start the container as `references/practice-db.md` in this skill's folder says, and load `references/supabase-stub.sql` from the same folder.
 2. Find a past mistake and load it as `references/finding-past-mistakes.md` says.
-3. Pose it as the first problem: show the mistake's text and ask the learner to find the hole. Never show the fix, its commit message, or its file name.
+3. Pose it as the first problem: show the mistake's text and ask the learner to find the hole. Never show the fix, its commit message, or its file name. In a final test, step 5 of Final test decides whether the mistake opens the test.
 4. Prove each answer in the container once the learner gives it or asks for it. For a row-level security (RLS) hole, insert a row for each of two users as `postgres`, query as one user with the query form in `practice-db.md`, and show the other user's row. For a missing grant, run the statement as the role and show the `42501` error. Show only the lines that prove the answer.
 5. Run the Stop section of `references/practice-db.md` at the end of every session, including one the learner ends early.
 

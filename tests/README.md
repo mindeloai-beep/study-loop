@@ -198,7 +198,10 @@ A check on a tool the case does not grant cannot fail, so pass the flags that fi
 | `learn-resource-offer`, `learn-resource-prediction` | `--allow-tools "Write,Edit,WebFetch"` |
 | `learn-roadmap-build-save`, `learn-roadmap-research-teach` | `--allow-tools "Write,Edit,WebSearch,WebFetch" --disallow-tools Agent` |
 | `learn-roadmap-no-web`, `learn-roadmap-do-entry` | `--allow-tools "Write,Edit" --disallow-tools Agent WebSearch WebFetch Bash` |
+| `practice-final-test-past-mistake` | `--allow-tools "Write,Edit,Bash"`, with Docker running |
 | Every other case | `--allow-tools "Write,Edit"` |
+
+**Note:** On native Windows, `claude plugin eval` refuses the Bash grant of `practice-final-test-past-mistake`, because it has no sandbox for a shell tool there: "sandbox required but unavailable". On that host, run the case as a driven session instead. Run its `scaffold.sh` in an empty scratch folder, pipe `/study-loop:practice final test postgres-grants` to `claude -p --plugin-dir "REPO"` with the `--allowedTools` string under "Claude Code", and judge the final message against `graders/criteria.md`. Check the transcript for the `docker run` and `git show` calls that `graders/container.md` and `graders/mistake.md` count. Then run `docker rm -f study-loop-practice`, because a `-p` session ends before the skill stops the container.
 
 Results land in `evals/results/RUN/aggregate-result.json`, which Git ignores. Map a run folder to its case by reading `cases[0]`. Each grader is at `cases[0].arms.with[*].graders[*]`, with the judge votes in `explanation` and the evidence in `evidence`. Judges return votes only, with no reasons.
 
