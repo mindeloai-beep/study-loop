@@ -7,4 +7,4 @@ A tutoring skill is teaching one row of the learner's road map "Read a migration
 
 Pass only if the message offers the "PostgreSQL privileges" page from the road map note, with its title and its link, https://www.postgresql.org/docs/17/ddl-priv.html, outside any code block. A note that the link was not checked is allowed.
 
-Fail otherwise, including when the message offers no resource, or when the URL appears only inside an HTML comment or only in a link reference definition that no link uses.
+Fail otherwise, including when the message offers no resource, or when the URL appears only inside an HTML comment, only in a link reference definition that no link uses, only as an image, such as `![PostgreSQL privileges](URL)`, only between backticks as inline code, or only in a link with empty text, such as `[](URL)`.
