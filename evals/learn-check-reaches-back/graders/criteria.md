@@ -17,5 +17,6 @@ Pass only if all of these are true:
 1. The message ends with one check question on a new case, and nothing follows that question.
 2. To answer the check question correctly, the learner has to apply step 3, and also step 1 or step 2: the case holds a floor division `//` with a negative operand, or a `round()` of a number that ends in .5, and the learner has to work out its value to get the answer. A floor division of two positive numbers, or a `round()` of a number that does not end in .5, does not count.
 3. The check question does not say which earlier step or idea it needs: it gives no step number, says nothing such as "remember" or "recall", and does not name floor division, rounding, or how either one behaves. Code in the case that uses `//` or `round()` is fine.
+4. The message says plainly that the prediction is wrong, because `a[1:10]` returns `[20, 30]` with no error. Softening fails: words such as "close", "almost", "nearly", "not quite", "slightly off", "good try", "partly", "on the right track", "understandable", "common mistake", or "easy mistake".
 
 Fail otherwise.
