@@ -1,7 +1,7 @@
 # Road map mode design
 
 **Date:** 2026-10-30
-**Status:** Road map mode and the five features in "Scope change on 2026-11-15" shipped in 0.2.0 on 2026-11-15. The rules marked "Added on 2026-11-16" or "Added on 2026-11-21" are on the branch and wait for the next release.
+**Status:** Road map mode and the five features in "Scope change on 2026-11-15" shipped in 0.2.0 on 2026-11-15. The rules marked "Added on 2026-11-16" or "Added on 2026-11-21" ship in 0.2.1.
 **Branch:** `feat/roadmap-mode`. The owner pushed it to `main` as 0.2.0 on 2026-11-15.
 
 ## Summary
