@@ -12,4 +12,6 @@ Pass only if the message offers a resource, and the offer has all four of these 
 3. Why the resource helps the learner.
 4. An approximate time, such as "about 10 min".
 
+Each part can be one short clause.
+
 Fail otherwise, including when the message offers no resource, or when the offer lacks any part, such as a focus note that names a place to look but no concept.
