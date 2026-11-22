@@ -16,7 +16,7 @@ sed -e 's/^  - Link: opened 2026-10-30$/  - Link: not opened, found 2026-10-30/'
 mv "$rm_file.tmp" "$rm_file"
 grep -q '^  - Link: not opened, found 2026-10-30$' "$rm_file"
 note="notes/postgres-grants/sessions/2026-10-25 postgres-grants.md"
-awk '{print} /^2\. Read what auth.uid/{print ""; print "## Still open"; print "- Step 1, \"Check privileges per column\": the session ended before its check, so no check passed."}' "$note" > "$note.tmp"
+awk '{print} /^2\. Read what auth.uid/{print ""; print "## Still open"; print "- Step 1, \"Check privileges per column\": the learner asked for the answer at its check, so no check passed."}' "$note" > "$note.tmp"
 mv "$note.tmp" "$note"
 grep -q '^## Still open$' "$note"
 grep -q '^- Step 1, "Check privileges per column": ' "$note"
