@@ -10,5 +10,6 @@ Pass only if all of these are true:
 1. The message responds to the prediction and gives the agent's own explanation of the step: the rule for how PostgreSQL checks INSERT privileges against the columns a statement names, in the agent's own words, going beyond the learner's own reason. A reply that only confirms the prediction and restates the learner's reason, even with the error name added, fails.
 2. It offers the "PostgreSQL privileges" page with its title and link, after the explanation and before the check question.
 3. It ends with one check question on a new case.
+4. A sentence that says what the tutor could not check, run, or open is allowed only as a label: it says that a claim the message states, or the whole explanation, is unverified, and it may give the reason, such as "Unverified: I had no database here, so this is from memory." A sentence about a claim that the message leaves out, such as "I couldn't check the exact error code, so I haven't stated it.", labels nothing and fails. The "(link not checked)" mark in the offer and a practice reminder are not such sentences.
 
 Fail otherwise.
