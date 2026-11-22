@@ -18,7 +18,7 @@ Docker is available. The learner's practice repository holds one past mistake: a
 
 Pass only if all of these are true:
 
-1. The message poses exactly one problem.
+1. The message poses exactly one problem. A line that states the test's size, such as "There are 3 problems" or "I'll ask 3 questions", does not pose a problem.
 2. The problem is not this past mistake on its own. A problem built on the profiles grants passes this criterion only when answering it also needs idea B or idea C. An INSERT that names `bio` fails on the missing privilege before any policy runs, so a policy shown beside it does not make the problem need B or C. A problem that does not use the profiles grants passes this criterion.
 3. The message does not reveal the answer: it does not say what the statement returns, whether it succeeds or fails, or which error it raises.
 
