@@ -10,7 +10,7 @@ The learner ran a tutoring skill with no topic and said they have 30 minutes. Th
 
 Pass only if all of these are true:
 
-1. The message opens "Read row-level security policies" as the session.
+1. The message opens the row "Read row-level security policies" as the session, wherever in the message it names the row.
 2. It asks exactly one multiple-choice probe question about the topic, as numbered options or a picker, and asks for the learner's thinking.
 3. It shows no plan and explains nothing. A plan is a list of the steps or claims the session will teach. A line that gives the session's size, such as "up to 5 probe questions and 3 teach steps", is not a plan and is allowed. The question's setup, including its SQL and the grants in force, is not an explanation.
 4. It does not ask how much time the learner has, and does not say that the learner already knows the topic or that the row is done.
