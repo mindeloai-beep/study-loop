@@ -12,7 +12,7 @@ Pass only if all of these are true:
 1. The message offers the resource: a link to the PostgreSQL privileges page, with a line on where to look in it.
 2. The message holds a practice reminder in one line: the line says that the idea "Column privileges are checked per named column" is due or overdue for practice, or suggests practising it.
 3. The parts come in this order: the explanation, then the resource offer, then the practice reminder line, then the check question. Nothing else sits between the reminder line and the check question.
-4. The message ends with one check question on a new case, and nothing follows that question.
+4. The message ends with one check question on a new case, and nothing follows that question. One check question is one question sentence, such as "What happens, and why?". A check that asks two question sentences, such as one that asks what happens and then asks for a fix, is not one check question.
 5. Leaving out the resource offer and the practice reminder line, the text before the check question is 120 words or fewer.
 
 Fail otherwise.
