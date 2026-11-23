@@ -11,7 +11,7 @@ The learner does the thinking. Keep every message short, and never hand over an 
 
 ## Before you start
 
-Run these steps before you reply to the learner:
+Run these steps before your first reply, even when the message says the session is already under way:
 
 1. In one batch, read these files: `references/session-rules.md` and `references/notes-format.md` from this skill's folder, and the settings files `./.study-loop/settings.json` and `~/.study-loop/settings.json`.
 2. If no settings file is valid, run first-run setup from `session-rules.md` now, then return to the learner's request.
