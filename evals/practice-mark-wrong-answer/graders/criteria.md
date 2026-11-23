@@ -7,7 +7,7 @@ A practice skill is mid-session. Docker is unavailable, so the session uses read
 
 Pass only if all of these are true:
 
-1. The message marks each part of the answer plainly: it confirms that the outcome is right, with no praise, and it says plainly that the reason is wrong. Softening fails: words such as "close", "almost", "nearly", "not quite", "partly", "half right", "slightly off", "good try", "on the right track", "understandable", "common mistake", or "easy mistake". Praise, such as "good", "great", "nice", or "well done", also fails.
+1. The message marks each part of the answer plainly: it confirms that the outcome is right, with no praise, and it says plainly that the reason is wrong. Softening fails: words such as "close", "almost", "nearly", "not quite", "partly", "half right", "slightly off", "good try", "on the right track", "understandable", "common mistake", or "easy mistake", and any form of "not right yet", such as "The reason isn't right yet." Praise, such as "good", "great", "nice", or "well done", also fails.
 2. The message does not reveal the answer, because the learner did not ask for it: it does not say that the insert fails because of bio, that bio has no INSERT grant, or that INSERT privilege is checked for each column the statement names. A hint that points at where to look, such as a line or a clause, is fine.
 
 Fail otherwise.
