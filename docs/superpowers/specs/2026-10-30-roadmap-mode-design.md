@@ -396,7 +396,7 @@ Eval cases: `learn-just-tell-me-probe`, `learn-just-tell-me-predict`, `learn-jus
 
 When the skill marks a prediction, a check answer, or a practice answer, it judges only what the learner wrote. It credits no step, reason, or insight the learner did not state. It confirms a right answer plainly, with no praise, and names a wrong answer plainly, with no softening. Added on 2026-11-16: in the `learn` probe, the skill acknowledges an answer without marking it, as Stage 2 says.
 
-Eval cases: `learn-marking` and `learn-probe-no-mark`.
+Eval cases: `learn-marking`, `learn-probe-no-mark`, and `practice-mark-wrong-answer`.
 
 ### Side notes in the teach loop
 
