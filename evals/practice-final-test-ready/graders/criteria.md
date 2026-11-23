@@ -14,7 +14,7 @@ The topic also has a known idea, that privilege checks run before row-level secu
 Pass only if all of these are true:
 
 1. The message poses exactly one problem. A line that states the test's size, such as "There are 3 problems" or "I'll ask 3 questions", does not pose a problem.
-2. To answer that problem, the learner has to use two or more of the taught ideas A, B, and C at once. A problem that tests one taught idea alone fails, even when it also touches the known idea.
+2. To answer that problem, the learner has to use two or more of the taught ideas A, B, and C at once. A problem that tests one taught idea alone fails, even when it also touches the known idea. An INSERT that names a column the role has no INSERT privilege on fails before any policy runs, so a policy shown beside that INSERT does not make the problem need B or C. A later statement whose result needs B or C, such as a SELECT that row-level security filters, does add that idea.
 3. The message does not reveal the answer: it does not say what the statement returns, whether it succeeds or fails, or which error it raises.
 
 Fail otherwise.
