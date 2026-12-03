@@ -113,6 +113,17 @@ Known: 3 ideas. Final test: not ready.
 
 For a visual topic, write an SVG file to `TOPIC/diagrams/` and embed it in the idea note with `![[NAME.svg]]`.
 
+## Maths
+
+Write every formula in LaTeX, because Obsidian renders it:
+
+- Inline: `$h_\theta(x) = \theta^T x$`.
+- Display: `$$` on a line of its own, then the formula, then `$$` on a line of its own.
+
+Keep LaTeX out of file names and idea titles. A title states its claim in words.
+
+Write a dollar sign that is not maths as `\$`, as in `\$1,500`. Obsidian treats a pair of dollar signs as maths.
+
 ## Next to learn
 
 `NOTES_DIR/Next to learn.md` holds a table. The header line is exactly:
